@@ -1,0 +1,74 @@
+PANDUAN PASANG VISITING REPORT MSS KE ALAMAT WEB
+=================================================
+
+Folder ini (D:\zxClaude\visitingReport) sudah siap diunggah apa adanya.
+
+ISI FOLDER
+----------
+VisitingReport.html   aplikasinya (form, tanda tangan, pembuat PDF)
+index.html            pintu masuk, langsung meneruskan ke VisitingReport.html
+manifest.json         nama dan ikon saat dipasang di layar utama HP
+sw.js                 mode offline: menyimpan salinan aplikasi di HP
+icon-180.png          ikon untuk iPhone
+icon-192.png          ikon untuk Android
+icon-512.png          ikon untuk Android (ukuran besar)
+PANDUAN-PASANG.txt    file ini, tidak perlu diunggah (terunggah pun tidak apa-apa)
+
+SYARAT DI LAYANAN MANA PUN
+--------------------------
+1. Semua file berada di satu folder yang sama. Nama file jangan diubah.
+2. Alamatnya harus https (ada gambar gembok di browser). Tanpa https, mode offline tidak jalan.
+3. Siapa pun yang tahu alamatnya bisa membuka form kosong. Isi report tidak pernah dikirim
+   ke server: isian, foto, tanda tangan, dan PDF hanya ada di HP atau PC yang mengisinya.
+
+PILIHAN A: NETLIFY (paling singkat)
+-----------------------------------
+1. Buka app.netlify.com/drop di browser PC, lalu daftar atau masuk dengan akun Anda.
+2. Seret folder visitingReport dari File Explorer ke kotak di halaman itu.
+3. Netlify memberi alamat acak berakhiran .netlify.app.
+   Namanya bisa diganti di pengaturan situs (Site configuration, Change site name).
+4. Catat alamatnya, lalu lanjut ke bagian PASANG DI HP.
+
+PILIHAN B: GITHUB PAGES
+-----------------------
+1. Masuk ke github.com, buat repository baru, pilih Public. Contoh nama: visiting-report.
+2. Di repository itu pilih Add file, Upload files. Seret semua file dari folder ini, lalu Commit changes.
+3. Buka Settings, Pages. Di bagian Source pilih Deploy from a branch, branch main, folder / (root), lalu Save.
+4. Tunggu 1 sampai 2 menit. Alamatnya: https://NAMAAKUN.github.io/visiting-report/
+
+PILIHAN C: HOSTING WEBSITE KANTOR (cPanel)
+------------------------------------------
+1. Minta pengelola website membuka cPanel, File Manager, folder public_html.
+2. Buat folder baru, contoh: visiting-report. Unggah semua file dari folder ini ke dalamnya.
+3. Alamatnya: https://www.mss-solusindo.co.id/visiting-report/
+   Pastikan alamat itu terbuka dengan https.
+
+Nama menu di tiap layanan bisa sedikit berbeda dari yang tertulis di sini.
+
+PASANG DI HP
+------------
+iPhone
+1. Buka alamatnya di Safari (harus Safari, bukan Chrome).
+2. Tekan tombol Bagikan (kotak dengan panah ke atas), pilih Tambah ke Layar Utama, lalu Tambah.
+3. Buka dari ikon Visiting Report di layar utama. Mulai mengisi dari ikon ini, sebab draft
+   yang diisi di Safari tidak ikut pindah ke ikon.
+4. Setelah Buat PDF, tekan Bagikan, lalu pilih Simpan ke File, WhatsApp, atau Mail.
+
+Android
+1. Buka alamatnya di Chrome.
+2. Tekan menu titik tiga, pilih Tambahkan ke layar utama atau Instal aplikasi.
+3. Buka dari ikon Visiting Report di layar utama.
+
+Buka aplikasinya satu kali saat ada internet. Sesudah itu aplikasi tetap bisa dibuka
+dan dipakai membuat PDF tanpa internet.
+
+KALAU APLIKASI DIPERBARUI
+-------------------------
+Unggah ulang VisitingReport.html ke tempat yang sama (di Netlify: seret ulang foldernya
+di halaman Deploys). HP mengambil versi baru saat aplikasi dibuka dengan internet.
+Draft yang tersimpan di HP tidak hilang.
+
+TANPA ALAMAT WEB
+----------------
+Di Android dan PC, VisitingReport.html tetap bisa dibuka langsung sebagai file, tanpa file lain.
+Di iPhone cara ini tidak nyaman, jadi iPhone sebaiknya memakai alamat web.

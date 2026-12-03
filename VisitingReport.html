@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Visiting Report">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Visiting Report MSS</title>
+<style>
+/*
+  Arah desain: formulir kertas MSS di layar.
+  Huruf Arial karena laporan cetaknya memakai Arial, jadi layar dan kertas terbaca sama.
+  Biru dan merah diambil dari logo MSS. Tema terang tetap, karena ini lembar putih
+  yang ditandatangani customer di lapangan dan hasil PDF-nya juga putih.
+*/
+:root{
+  --ink:#14161a; --muted:#555b66; --paper:#fff; --desk:#e6e8ec; --fill:#f2f3f5; --line:#c5c8ce;
+  --band:#d0cece; --blue:#3359a8; --blue-d:#274684; --red:#e41e28; --red-d:#b8121b; --r:4px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.4 Arial,Helvetica,"Liberation Sans",sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3,p,figure,ul{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* Kop aplikasi. Garis hitam tebal di bawahnya sama dengan garis kop surat laporan. */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--paper);border-bottom:2px solid var(--ink);padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:60px}
+.logo svg{display:block;width:100%;height:auto}
+.brand h1{font-size:17px;line-height:1.2}
+.status{margin-top:2px;font-size:12px;color:var(--muted)}
+.bar-actions{display:flex;gap:8px;flex:none}
+.only-wide{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--paper);color:var(--ink);font:bold 15px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:var(--fill)}
+.btn:active{background:var(--line)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn.primary:active{background:#1e3766;border-color:#1e3766}
+.btn[disabled]{opacity:.55;cursor:default}
+.link{min-height:44px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--blue-d);font:bold 14px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.link.del{color:var(--red-d)}
+.link:hover,.link:active{background:var(--fill)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Formulir */
+.form{background:var(--paper)}
+.sec{padding-bottom:22px}
+.band{background:var(--band);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:9px 12px;font-size:14px}
+.sec:first-child .band{border-top:0}
+.sec-body{padding:14px 12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.grid>*{grid-column:1/-1;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair>*{min-width:0}
+label,.lbl{display:block;margin-bottom:4px;font-size:13px;font-weight:bold}
+.opt{font-weight:normal;color:var(--muted)}
+/* Garis hitam di bawah isian meniru garis isian pada formulir kertas. */
+input[type=text],input[type=date],input[type=time],textarea{display:block;width:100%;min-height:44px;margin:0;padding:10px;border:0;border-bottom:1.5px solid var(--ink);border-radius:var(--r) var(--r) 0 0;background:var(--fill);color:var(--ink);font:inherit;text-align:left;-webkit-appearance:none;appearance:none}
+textarea{resize:none;overflow:hidden;line-height:1.35}
+::placeholder{color:#5f6672;opacity:1}
+input:focus,textarea:focus{border-bottom-color:var(--blue)}
+[aria-invalid=true]{border-bottom-color:var(--red-d)!important;background:#fdf1f1!important}
+.hint{margin-top:4px;font-size:12.5px;color:var(--muted)}
+.err{margin-top:4px;font-size:13px;font-weight:bold;color:var(--red-d)}
+.empty{padding:12px;border:1px dashed var(--muted);font-size:14px;color:var(--muted)}
+.add{margin-top:12px}
+
+/* Activity dan Result: di layar lebar tampil sebagai baris tabel seperti di kertas. */
+.acts-cols{display:none}
+.act{display:grid;grid-template-columns:1fr auto;grid-template-areas:"no del" "a a" "r r";gap:4px 8px;align-items:center;border:1px solid var(--ink);margin-bottom:-1px;padding:2px 10px 12px}
+.act-no{grid-area:no;font-weight:bold}
+.act-del{grid-area:del}
+.act-a{grid-area:a;min-width:0}
+.act-r{grid-area:r;min-width:0;margin-top:6px}
+
+/* Tanda tangan */
+.signs{display:grid;gap:4px 16px}
+.person,.doc{border:1px solid var(--ink);padding:0 10px 12px;margin-bottom:12px}
+.item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.item-head b{font-size:13px}
+.item-head span{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.signbox{display:flex;align-items:center;justify-content:center;width:100%;height:124px;margin:0 0 12px;padding:8px;border:0;border-bottom:1.5px solid var(--ink);border-radius:var(--r) var(--r) 0 0;background:var(--fill);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.signbox:hover{background:#e9ebee}
+.signbox svg{display:block;width:100%;height:100%}
+/* Satu-satunya aksen merah: penanda "tanda tangan di sini", bentuknya keping merah di logo MSS. */
+.flag{position:relative;z-index:0;display:inline-block;padding:8px 18px;color:#fff;font:bold 13px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif}
+.flag::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--red);border-radius:4px;transform:skewX(-26deg)}
+.person .field+.field,.doc .field+.field{margin-top:12px}
+
+/* Dokumentasi */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:12px}
+.photo{border:1px solid var(--line);background:var(--fill)}
+.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
+.photo .link{display:block;width:100%}
+.doc .btn{margin-top:12px}
+.filebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Pratinjau */
+.preview{display:none;padding:12px}
+.preview-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.preview-head h2{font-size:14px}
+.pages{display:grid;gap:12px;justify-items:center}
+/* Bayangan hanya di lembar pratinjau, supaya lembar A4 terbaca terpisah dari meja di belakangnya. */
+canvas.page{display:block;width:100%;max-width:794px;height:auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+body[data-view=preview] .form{display:none}
+body[data-view=preview] .preview{display:block}
+
+/* Tombol utama di bawah layar untuk HP dan tablet. */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:8px;background:var(--paper);border-top:2px solid var(--ink);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.dock .btn{flex:1}
+.dock .btn.primary{flex:1.3}
+
+/* Dialog */
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--ink);border-radius:var(--r);background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(20,22,26,.6)}
+.dlg-head{padding:11px 14px;background:var(--band);border-bottom:1px solid var(--ink);font-size:15px}
+.dlg-body{padding:14px}
+.dlg-body p+p,.dlg-body ul{margin-top:8px}
+.dlg-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:0 14px 14px}
+.dlg-foot .grow{flex:1}
+#dlgSign{width:min(760px,calc(100vw - 16px))}
+#pad{display:block;width:100%;height:clamp(170px,42vh,300px);margin-top:10px;background:#fff;border:1px solid var(--ink);touch-action:none;cursor:crosshair}
+.pdf-name{font-weight:bold;overflow-wrap:anywhere}
+.notes{padding-left:18px;font-size:14px}
+
+/* Tablet dan layar sedang: formulir jadi lembar di tengah, isian berdampingan. */
+@media (min-width:640px){
+  .form{width:calc(100% - 24px);max-width:780px;margin:16px auto;border:1px solid var(--ink)}
+  .band{padding:9px 16px}
+  .sec-body{padding:16px 16px 0}
+  .grid>.hw{grid-column:auto}
+  .acts-cols{display:grid;grid-template-columns:44px 1fr 1fr 62px;border:1px solid var(--ink);background:var(--band);font-size:13px;font-weight:bold;text-align:center}
+  .acts-cols span{padding:7px 4px}
+  .acts-cols span+span{border-left:1px solid var(--ink)}
+  .act{grid-template-columns:44px 1fr 1fr 62px;grid-template-areas:"no a r del";align-items:start;gap:0;padding:8px 0}
+  .act-no{padding-top:11px;text-align:center}
+  .act-a,.act-r{padding:0 4px}
+  .act-r{margin-top:0}
+  .act-del{padding:0 8px;min-width:44px;justify-self:center}
+  .act label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .signs{grid-template-columns:1fr 1fr}
+  .preview{padding:16px}
+}
+
+/* PC: formulir di kiri, pratinjau dokumen selalu terlihat di kanan. */
+@media (min-width:1100px){
+  body{padding-bottom:0}
+  .bar{position:sticky;top:0;z-index:5;padding:10px 20px}
+  .only-wide{display:inline-flex!important}
+  .dock{display:none}
+  .layout{display:grid;grid-template-columns:minmax(460px,580px) minmax(0,1fr);gap:20px;align-items:start;padding:20px}
+  .form{width:auto;margin:0;max-width:none}
+  .preview,body[data-view=preview] .preview{display:block;position:sticky;top:86px;height:calc(100vh - 106px);overflow:auto;padding:0 6px 20px}
+  body[data-view=preview] .form{display:block}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.link,.signbox{transition:background-color .12s}
+}
+</style>
+</head>
+<body data-view="form">
+
+<header class="bar">
+  <div class="brand">
+    <span class="logo" id="logo" aria-hidden="true"></span>
+    <div>
+      <h1>Visiting Report <span class="sr">PT Multi Semesta Solusindo</span></h1>
+      <p class="status" id="status" role="status">Memuat draft...</p>
+    </div>
+  </div>
+  <div class="bar-actions">
+    <button type="button" class="btn" id="btnNew">Report baru</button>
+    <button type="button" class="btn primary only-wide" data-act="pdf">Buat PDF</button>
+  </div>
+</header>
+
+<noscript><p style="padding:16px">Halaman ini perlu JavaScript. Aktifkan JavaScript di browser, lalu muat ulang.</p></noscript>
+
+<div class="layout">
+  <main class="form" id="form" spellcheck="false">
+
+    <section class="sec" aria-labelledby="hInfo">
+      <h2 class="band" id="hInfo">Data Kunjungan</h2>
+      <div class="sec-body grid">
+        <div class="field hw">
+          <label for="date">Date <span class="opt">(wajib)</span></label>
+          <input type="date" id="date" data-k="date" aria-describedby="date-out date-err">
+          <p class="hint" id="date-out"></p>
+          <p class="err" id="date-err" hidden></p>
+        </div>
+        <div class="pair hw">
+          <div class="field">
+            <label for="timeIn">Time In</label>
+            <input type="time" id="timeIn" data-k="timeIn">
+          </div>
+          <div class="field">
+            <label for="timeOut">Time Out</label>
+            <input type="time" id="timeOut" data-k="timeOut">
+          </div>
+        </div>
+        <div class="field hw">
+          <label for="customer">Customer <span class="opt">(wajib)</span></label>
+          <input type="text" id="customer" data-k="customer" placeholder="Nama perusahaan customer" autocomplete="off" aria-describedby="customer-err">
+          <p class="err" id="customer-err" hidden></p>
+        </div>
+        <div class="field hw">
+          <label for="location">Location</label>
+          <input type="text" id="location" data-k="location" placeholder="Kota atau area" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="job">Job Description</label>
+          <textarea id="job" data-k="job" rows="1" placeholder="Pekerjaan yang dikunjungi"></textarea>
+        </div>
+        <div class="field hw">
+          <label for="jobNumber">Job Number</label>
+          <input type="text" id="jobNumber" data-k="jobNumber" placeholder="Nomor job" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="hAct">
+      <h2 class="band" id="hAct">Activity dan Result</h2>
+      <div class="sec-body">
+        <div class="acts-cols" aria-hidden="true"><span>No</span><span>Activity</span><span>Result</span><span></span></div>
+        <div id="acts"></div>
+        <button type="button" class="btn add" id="addAct">Tambah activity</button>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="hNotes">
+      <h2 class="band" id="hNotes">Customer Notes</h2>
+      <div class="sec-body">
+        <label for="notes" class="sr">Customer Notes</label>
+        <textarea id="notes" data-k="notes" rows="3" placeholder="Catatan dari customer"></textarea>
+        <p class="hint">Kosongkan bila customer ingin menulis tangan setelah laporan dicetak. Garis catatan tetap ikut tercetak.</p>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="hSign">
+      <h2 class="band" id="hSign">Tanda Tangan</h2>
+      <div class="sec-body signs">
+        <div>
+          <div id="engineers"></div>
+          <button type="button" class="btn" id="addEng">Tambah engineer</button>
+        </div>
+        <div>
+          <div id="customers"></div>
+          <button type="button" class="btn" id="addCus">Tambah customer</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="hDoc">
+      <h2 class="band" id="hDoc">Dokumentasi</h2>
+      <div class="sec-body">
+        <div id="docs"></div>
+        <button type="button" class="btn add" id="addDoc">Tambah dokumentasi</button>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="hFile">
+      <h2 class="band" id="hFile">File Data Report</h2>
+      <div class="sec-body">
+        <p class="hint" id="storeNote"></p>
+        <div class="filebtns">
+          <button type="button" class="btn" id="btnExport">Simpan file data</button>
+          <button type="button" class="btn" id="btnImport">Buka file data</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="preview" id="preview" aria-labelledby="hPrev">
+    <div class="preview-head">
+      <h2 id="hPrev">Pratinjau dokumen</h2>
+      <p class="hint" id="pageInfo" role="status"></p>
+    </div>
+    <div class="pages" id="pages"></div>
+  </aside>
+</div>
+
+<div class="dock">
+  <button type="button" class="btn" id="btnView">Pratinjau</button>
+  <button type="button" class="btn primary" data-act="pdf">Buat PDF</button>
+</div>
+
+<dialog id="dlgSign" aria-labelledby="signTitle">
+  <h2 class="dlg-head" id="signTitle">Tanda tangan</h2>
+  <div class="dlg-body">
+    <p class="hint">Tanda tangan di dalam kotak dengan jari, stylus, atau mouse. Putar HP ke posisi mendatar bila perlu ruang lebih lebar.</p>
+    <canvas id="pad" role="img" aria-label="Kotak tanda tangan"></canvas>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" id="padClear" disabled>Hapus coretan</button>
+    <span class="grow"></span>
+    <button type="button" class="btn" id="padCancel">Batal</button>
+    <button type="button" class="btn primary" id="padOk" disabled>Pakai tanda tangan</button>
+  </div>
+</dialog>
+
+<dialog id="dlgAsk" aria-labelledby="askTitle">
+  <form method="dialog">
+    <h2 class="dlg-head" id="askTitle"></h2>
+    <div class="dlg-body"><p id="askText"></p></div>
+    <div class="dlg-foot">
+      <button class="btn" value="cancel" id="askCancel">Batal</button>
+      <button class="btn primary" value="ok" id="askOk">Ya</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgPdf" aria-labelledby="pdfTitle">
+  <h2 class="dlg-head" id="pdfTitle">PDF siap</h2>
+  <div class="dlg-body">
+    <p class="pdf-name" id="pdfName"></p>
+    <p class="hint" id="pdfInfo"></p>
+    <ul class="notes" id="pdfNotes"></ul>
+    <p class="hint" id="pdfMsg" role="status"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" id="pdfClose">Tutup</button>
+    <button type="button" class="btn" id="pdfShare" hidden>Bagikan</button>
+    <button type="button" class="btn primary" id="pdfSave" autofocus>Unduh PDF</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= Data tetap: kop surat ================= */
+const COMPANY = {
+  name: 'PT MULTI SEMESTA SOLUSINDO',
+  lines: [
+    'Ruko Cikarang Square Blok D28-28, Cikarang, Jawa Barat 17530',
+    'Telp: (021) 3872 5140',
+    'Email : sales@mss-solusindo.co.id'
+  ]
+};
+/* Lambang MSS sebagai poligon (hasil telusur dari logo-multi.png), satuan piksel sumber. */
+const LOGO = {
+  w: 334, h: 129.5,
+  blue: [[39.5,0.5,43.5,0,107.5,0.2,111.5,1.1,113.5,2,118.5,5.3,122,9.5,123.9,12.5,185.7,115.5,187.7,119.5,188.8,123.5,188,126.5,186.5,127.9,184.5,128.8,179.5,129.5,146.5,129.5,142.5,128.9,138.5,127.7,135.5,126,132.5,123.6,129.2,119.5,112.8,91.5,78.8,35.5,76.5,32.1,75.5,31.3,74.5,31,72.5,31.5,71.3,32.5,58.1,54.5,57.1,57.5,56.8,60.5,57.1,63.5,59.2,68.5,88.7,117.5,90.4,122.5,90.5,124.5,89.9,126.5,88.5,127.9,86.5,128.8,81.5,129.5,49.5,129.5,44.5,128.8,41.5,127.8,36.5,124.8,33.2,121.5,31.1,118.5,16.8,93.5,2.5,69.5,1.1,66.5,0.2,63.5,0,57.5,0.2,55.5,2.2,49.5,26.2,9.5,28.7,6.5,32.5,3.2,36.5,1.2],[170,0.5,174.5,0,209.5,0.2,213.5,1.1,216.5,2.3,219.5,4.2,221.5,5.9,223.8,8.5,226.9,13.5,288.7,116.5,291,122.5,290.9,125.5,289.5,127.5,286.5,128.9,282.5,129.5,249.5,129.5,244.5,128.9,241.5,127.9,237.5,125.8,233.9,122.5,232.3,120.5,229.2,115.5,218.8,97.5,166.3,10.5,165.2,7.5,165.3,4.5,166.5,2.3,167.5,1.5]],
+  red: [[264.3,0.5,267.5,0,301.5,0,304.5,0.2,308.5,1.3,312.5,3.2,315.5,5.7,318.8,9.5,326.2,23.5,330.8,31.5,332.9,35.5,333.9,38.5,334,41.5,333.7,42.5,333,43.5,331.5,44.7,328.5,45.7,325.5,46,291.5,46,286.5,44.9,283.5,43.5,280.5,41.3,276.4,36.5,260.1,9.5,259.5,6.5,260,3.5,260.7,2.5,262.5,1.1]]
+};
+const BLUE = '#3359A8', RED = '#E41E28';
+const PW = 595.28, PH = 841.89; /* A4 dalam point */
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+/* ================= Ukuran huruf Helvetica ================= */
+/* PDF memakai Helvetica bawaan (tanpa menyematkan font), jadi lebar teks dihitung dari tabel ini
+   supaya pemenggalan baris di pratinjau dan di PDF selalu sama di semua perangkat. Karakter 32 sampai 126. */
+const W_REG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const W_BOLD = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+/* Tiga tabel berikut memakai nomor kode Unicode sebagai kunci, supaya tidak ada karakter tak terlihat di kode sumber. */
+/* Unicode ke byte WinAnsi untuk karakter di luar Latin-1. */
+const CP1252 = new Map([[0x20AC,128],[0x201A,130],[0x0192,131],[0x201E,132],[0x2026,133],[0x2020,134],[0x2021,135],[0x02C6,136],[0x2030,137],[0x0160,138],[0x2039,139],[0x0152,140],[0x017D,142],[0x2018,145],[0x2019,146],[0x201C,147],[0x201D,148],[0x2022,149],[0x2013,150],[0x2014,151],[0x02DC,152],[0x2122,153],[0x0161,154],[0x203A,155],[0x0153,156],[0x017E,158],[0x0178,159]]);
+/* Lebar [biasa, tebal] untuk simbol di luar ASCII. */
+const W_EXTRA = new Map([[0xA0,[278,278]],[0xB0,[400,400]],[0xB1,[584,584]],[0xD7,[584,584]],[0xF7,[584,584]],[0xB7,[278,278]],[0xB5,[556,611]],[0xA9,[737,737]],[0xAE,[737,737]],[0xB2,[333,333]],[0xB3,[333,333]],[0xBC,[834,834]],[0xBD,[834,834]],[0xBE,[834,834]],[0x20AC,[556,556]],[0x2026,[1000,1000]],[0x2013,[556,556]],[0x2014,[1000,1000]],[0x2022,[350,350]],[0x2018,[222,278]],[0x2019,[222,278]],[0x201C,[333,500]],[0x201D,[333,500]],[0x2122,[1000,1000]]]);
+/* Pengganti untuk simbol yang tidak ada di font PDF: panah, tanda banding, centang, minus, spasi khusus. */
+const REPL = new Map([[0x2192,'->'],[0x2190,'<-'],[0x2264,'<='],[0x2265,'>='],[0x2260,'!='],[0x2713,'v'],[0x2714,'v'],[0x2212,'-'],[0x2010,'-'],[0x2011,'-'],[0x2002,' '],[0x2003,' '],[0x2009,' '],[0x202F,' ']]);
+
+/* Buang atau ganti karakter yang tidak ada di font PDF, supaya pratinjau dan PDF menampilkan teks yang sama. */
+function clean(v) {
+  let o = '';
+  for (const ch of String(v == null ? '' : v)) {
+    const c = ch.codePointAt(0);
+    if (c === 10) { o += '\n'; continue; }
+    if (c === 9) { o += '    '; continue; }
+    if (c < 32 || c === 127) continue;
+    if (c <= 126 || (c >= 160 && c <= 255) || CP1252.has(c)) { o += ch; continue; }
+    if (REPL.has(c)) { o += REPL.get(c); continue; }
+    if ((c >= 0x200B && c <= 0x200F) || (c >= 0xFE00 && c <= 0xFE0F) || c === 0xFEFF) continue;
+    const b = ch.normalize('NFKD').charCodeAt(0);
+    o += (b >= 32 && b <= 126) ? String.fromCharCode(b) : '?';
+  }
+  return o;
+}
+function charW(ch, bold) {
+  const c = ch.charCodeAt(0);
+  if (c >= 32 && c <= 126) return (bold ? W_BOLD : W_REG)[c - 32];
+  const x = W_EXTRA.get(c);
+  if (x) return x[bold ? 1 : 0];
+  const b = ch.normalize('NFD').charCodeAt(0);
+  if (b >= 32 && b <= 126) return (bold ? W_BOLD : W_REG)[b - 32];
+  return 556;
+}
+function textW(s, bold, size) {
+  let w = 0;
+  for (let i = 0; i < s.length; i++) w += charW(s[i], bold);
+  return w * size / 1000;
+}
+
+/* Penggal token (kata dan spasi, masing-masing boleh tebal) menjadi baris selebar maxW. */
+function wrapTokens(toks, size, maxW) {
+  const lines = [];
+  let cur = [], w = 0;
+  const push = () => {
+    while (cur.length && cur[cur.length - 1].sp) cur.pop();
+    lines.push(cur); cur = []; w = 0;
+  };
+  for (let t of toks) {
+    let tw = textW(t.s, t.b, size);
+    if (/^\s/.test(t.s)) {
+      if (cur.length) { cur.push({ s: t.s, b: t.b, w: tw, sp: true }); w += tw; }
+      continue;
+    }
+    if (cur.length && w + tw > maxW) push();
+    while (tw > maxW) { /* kata lebih panjang dari satu baris: potong per huruf */
+      let n = 1;
+      while (n < t.s.length && textW(t.s.slice(0, n + 1), t.b, size) <= maxW) n++;
+      const head = t.s.slice(0, n);
+      cur.push({ s: head, b: t.b, w: textW(head, t.b, size) });
+      push();
+      t = { s: t.s.slice(n), b: t.b };
+      tw = textW(t.s, t.b, size);
+    }
+    if (t.s) { cur.push({ s: t.s, b: t.b, w: tw }); w += tw; }
+  }
+  if (cur.length) push();
+  return lines;
+}
+function wrapText(text, bold, size, maxW) {
+  const out = [];
+  const src = clean(text).replace(/\s+$/, '');
+  if (!src) return out;
+  for (const para of src.split('\n')) {
+    if (!para.trim()) { out.push(''); continue; }
+    const toks = para.match(/\s+|\S+/g).map(s => ({ s, b: bold }));
+    for (const ln of wrapTokens(toks, size, maxW)) out.push(ln.map(t => t.s).join(''));
+  }
+  return out;
+}
+/* Keterangan dokumentasi: teks di antara tanda bintang dicetak tebal, seperti di WhatsApp. */
+function wrapRich(line, size, maxW) {
+  const toks = [];
+  const add = (s, b) => { for (const t of s.match(/\s+|\S+/g) || []) toks.push({ s: t, b }); };
+  const re = /\*([^*\s][^*]*?)\*/g;
+  let last = 0, m;
+  while ((m = re.exec(line))) {
+    if (m.index > last) add(line.slice(last, m.index), false);
+    add(m[1], true);
+    last = re.lastIndex;
+  }
+  if (last < line.length) add(line.slice(last), false);
+  return wrapTokens(toks, size, maxW);
+}
+
+/* ================= Tanggal dan nama file ================= */
+const pad2 = n => String(n).padStart(2, '0');
+const uid = () => Math.random().toString(36).slice(2, 10);
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function dateParts(iso) { return /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); }
+function fmtDate(iso) {
+  const m = dateParts(iso);
+  if (!m) return '';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return HARI[d.getDay()] + ', ' + m[3] + ' ' + BULAN[+m[2] - 1] + ' ' + m[1];
+}
+function fileStem(st) { const m = dateParts(st.date); return 'VisitingReport-' + (m ? m[1].slice(2) + m[2] + m[3] : 'draft'); }
+
+/* ================= Tanda tangan sebagai garis vektor ================= */
+function strokeCmds(p) {
+  if (p.length === 1) return [['M', p[0][0], p[0][1]], ['L', p[0][0] + 0.01, p[0][1]]];
+  const out = [['M', p[0][0], p[0][1]]];
+  for (let i = 1; i < p.length - 1; i++) {
+    out.push(['Q', p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2]);
+  }
+  const l = p[p.length - 1];
+  out.push(['L', l[0], l[1]]);
+  return out;
+}
+function signBounds(sign) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const st of sign.s) for (const p of st) {
+    if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0];
+    if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
+  }
+  return { x: x0, y: y0, w: Math.max(x1 - x0, 1), h: Math.max(y1 - y0, 1) };
+}
+/* Skala dan posisi supaya tanda tangan pas di tengah area o pada halaman. */
+function signFit(sign, o) {
+  const b = signBounds(sign);
+  const k = Math.min(o.w / b.w, o.h / b.h, 0.9);
+  return { k, tx: o.x + (o.w - b.w * k) / 2 - b.x * k, ty: o.y + (o.h - b.h * k) / 2 - b.y * k, lw: Math.max(0.7, Math.min(1.5, 2.4 * k)) };
+}
+function traceStrokes(ctx, strokes) {
+  for (const st of strokes) for (const c of strokeCmds(st)) {
+    if (c[0] === 'M') ctx.moveTo(c[1], c[2]);
+    else if (c[0] === 'L') ctx.lineTo(c[1], c[2]);
+    else ctx.quadraticCurveTo(c[1], c[2], c[3], c[4]);
+  }
+}
+function signSvg(sign) {
+  const b = signBounds(sign), m = 6, r = n => Math.round(n * 10) / 10;
+  let d = '';
+  for (const st of sign.s) for (const c of strokeCmds(st)) d += c[0] + c.slice(1).map(r).join(' ');
+  return '<svg viewBox="' + [r(b.x - m), r(b.y - m), r(b.w + 2 * m), r(b.h + 2 * m)].join(' ') + '" aria-hidden="true" focusable="false"><path d="' + d + '" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+const logoD = polys => polys.map(p => { let s = ''; for (let i = 0; i < p.length; i += 2) s += (i ? 'L' : 'M') + p[i] + ' ' + p[i + 1]; return s + 'Z'; }).join('');
+const LOGO_D = { blue: logoD(LOGO.blue), red: logoD(LOGO.red) };
+
+/* ================= Tata letak dokumen ================= */
+/* Menghasilkan daftar perintah gambar per halaman. Daftar yang sama dipakai untuk pratinjau (canvas)
+   dan untuk file PDF, jadi keduanya pasti identik. Koordinat dalam point, titik nol di kiri atas. */
+function layout(st) {
+  const pages = [];
+  let ops = null;
+  const T = (s, x, y, size, o) => {
+    o = o || {};
+    s = clean(s).replace(/\n/g, ' ');
+    const b = !!o.b, w = textW(s, b, size);
+    if (s) ops.push({ t: 'text', s, x: o.al === 'c' ? x - w / 2 : x, y, size, b, i: !!o.i, w });
+    return w;
+  };
+  const L = (x1, y1, x2, y2, w) => ops.push({ t: 'line', x1, y1, x2, y2, w: w || 0.75 });
+  const R = (x, y, w, h, lw, fill) => ops.push({ t: 'rect', x, y, w, h, lw: lw == null ? 0.75 : lw, fill: fill || null });
+  const newPage = () => {
+    ops = []; pages.push(ops);
+    ops.push({ t: 'logo', x: 58, y: 22.5, w: 124 });
+    T(COMPANY.name, 191.5, 32, 14, { b: 1 });
+    COMPANY.lines.forEach((l, i) => T(l, 191.5, 49 + i * 18.2, 11));
+    L(46.5, 95.7, 550, 95.7, 2);
+  };
+
+  /* ---- Halaman 1: data kunjungan, tabel, customer notes ---- */
+  newPage();
+  T('Visiting Report', PW / 2, 124.5, 14, { b: 1, al: 'c' });
+  let y = 159;
+  for (const [k, v] of [['Date', fmtDate(st.date)], ['Customer', st.customer], ['Location', st.location], ['Job Description', st.job]]) {
+    const lines = wrapText(v, false, 11, 283);
+    if (!lines.length) lines.push('');
+    T(k, 48.5, y, 11, { b: 1 });
+    T(':', 156, y, 11);
+    for (const ln of lines) { T(ln, 176, y, 11); L(170, y + 4.2, 461, y + 4.2, 0.9); y += 18; }
+  }
+
+  const X0 = 42.7, X1 = 75, X2 = 300.2, X3 = 551.7, RH = 16.45, HH = 24.5, BOT = 800;
+  const rows = [];
+  const blank = () => rows.push({ no: '', a: '', r: '' });
+  const acts = st.activities.filter(a => a.activity.trim() || a.result.trim());
+  acts.forEach((it, i) => {
+    blank();
+    const A = wrapText(it.activity, false, 11, X2 - X1 - 8), B = wrapText(it.result, false, 11, X3 - X2 - 9);
+    const n = Math.max(A.length, B.length, 1);
+    for (let k = 0; k < n; k++) rows.push({ no: k ? '' : (i + 1) + '.', a: A[k] || '', r: B[k] || '' });
+  });
+  if (!rows.length) blank();
+  const jn = st.jobNumber.trim();
+  if (jn) { /* Job Number di baris ke-16 seperti formulir asli, atau turun bila isi tabel lebih panjang */
+    const target = Math.max(15, rows.length + 1);
+    while (rows.length < target) blank();
+    for (const ln of wrapText('Job Number = ' + jn, true, 11, X2 - X1 - 8)) rows.push({ no: '', a: ln, r: '', bi: true });
+    blank(); blank(); blank();
+  }
+  while (rows.length < 19) blank();
+
+  const tablePart = (part, top) => {
+    R(X0, top, X3 - X0, HH, 0, [208, 206, 206]);
+    T('No', (X0 + X1) / 2, top + 16, 10, { b: 1, al: 'c' });
+    T('Activity', (X1 + X2) / 2, top + 16, 10, { b: 1, al: 'c' });
+    T('Result', (X2 + X3) / 2, top + 16, 10, { b: 1, al: 'c' });
+    let ry = top + HH;
+    L(X0, ry, X3, ry);
+    for (const r of part) {
+      if (r.no) T(r.no, (X0 + X1) / 2, ry + 12.2, 11, { al: 'c' });
+      if (r.a) T(r.a, X1 + 4, ry + 12.2, 11, r.bi ? { b: 1, i: 1 } : null);
+      if (r.r) T(r.r, X2 + 5, ry + 12.2, 11);
+      ry += RH;
+      L(X0, ry, X3, ry);
+    }
+    L(X1, top, X1, ry); L(X2, top, X2, ry);
+    R(X0, top, X3 - X0, ry - top, 1);
+    return ry;
+  };
+  const noteLines = wrapText(st.notes, false, 11, 504);
+  const nNotes = Math.max(5, noteLines.length);
+  const notesH = 39.5 + (nNotes - 1) * 18.1 + 8;
+  const notes = base => {
+    T('Customer Notes :', X0, base + 19.6, 9, { b: 1 });
+    for (let k = 0; k < nNotes; k++) {
+      const ly = base + 39.5 + k * 18.1;
+      if (noteLines[k]) T(noteLines[k], 46, ly - 4.5, 11);
+      L(X0, ly, 554.5, ly, 0.9);
+    }
+  };
+  let top = y + 1.5, i = 0;
+  for (;;) {
+    const yRows = top + HH;
+    const cap = Math.max(1, Math.floor((BOT - yRows) / RH));
+    const capN = Math.floor((BOT - notesH - yRows) / RH);
+    const left = rows.length - i;
+    const fits = left <= capN;
+    const take = fits ? left : Math.min(left, cap);
+    const end = tablePart(rows.slice(i, i + take), top);
+    i += take;
+    if (fits) { notes(end); break; }
+    newPage();
+    if (i >= rows.length) { notes(100); break; }
+    top = 118;
+  }
+
+  /* ---- Halaman tanda tangan ---- */
+  newPage();
+  const BW = 205.1, BH = 110;
+  const signBox = (x, t, label, p) => {
+    R(x, t, BW, BH, 1);
+    T(label, x + 3, t + 13.9, 10, { b: 1 });
+    const name = p.name.trim(), title = p.title.trim(), cx = x + BW / 2;
+    const nameY = title ? t + 92.2 : t + 104.5;
+    T(name ? '( ' + name + ' )' : '(................................................)', cx, nameY, 10, { b: 1, al: 'c' });
+    if (title) T(title, cx, t + 104.5, 10, { al: 'c' });
+    if (p.sign) ops.push({ t: 'sign', sign: p.sign, x: x + 18, y: t + 19, w: BW - 36, h: nameY - 11 - (t + 19) });
+  };
+  let boxTop = 125.5;
+  const nSign = Math.max(st.engineers.length, st.customers.length, 1);
+  for (let r = 0; r < nSign; r++) {
+    if (boxTop + BH > BOT) { newPage(); boxTop = 125.5; }
+    if (st.engineers[r]) signBox(X0, boxTop, 'Engineer Sign:', st.engineers[r]);
+    if (st.customers[r]) signBox(349.4, boxTop, 'Customer Sign:', st.customers[r]);
+    boxTop += 152.7;
+  }
+  let ty = boxTop - 152.7 + BH + 20;
+  if (ty + 40 > BOT) { newPage(); ty = 125.5; }
+  R(X0, ty, BW, 39.4, 1);
+  L(X0, ty + 19.7, X0 + BW, ty + 19.7);
+  L(147.5, ty, 147.5, ty + 39.4);
+  T('Time In', 46, ty + 14, 11, { b: 1 });
+  T(': ' + st.timeIn, 150, ty + 14, 11, { b: 1 });
+  T('Time Out', 46, ty + 33.7, 11, { b: 1 });
+  T(': ' + st.timeOut, 150, ty + 33.7, 11, { b: 1 });
+
+  /* ---- Halaman dokumentasi (hanya bila ada isinya) ---- */
+  const docs = st.docs.filter(d => d.title.trim() || d.desc.trim() || d.photos.length);
+  if (docs.length) {
+    newPage();
+    T('Dokumentasi', PW / 2, 124.5, 14, { b: 1, al: 'c' });
+    const LH = 16.2, TOPY = 112, DBOT = 805, IX = 44, MAXW = 511.5, MAXH = 400, GAP = 4;
+    let dy = 162; /* tepi atas baris berikutnya */
+    const room = h => { if (dy + h > DBOT) { newPage(); dy = TOPY; } };
+    docs.forEach((d, idx) => {
+      if (idx) dy += LH;
+      const tl = wrapText(d.title, false, 14, 474);
+      if (!tl.length) tl.push('');
+      /* Judul jangan tertinggal sendirian di dasar halaman: pindah bersama baris atau foto pertamanya. */
+      const p0 = d.photos[0];
+      const next = d.desc.trim() ? LH : (p0 ? 14 + p0.h * Math.min(MAXW / p0.w, MAXH / p0.h, 1) : 0);
+      if (dy > TOPY && dy + tl.length * LH + next > DBOT) { newPage(); dy = TOPY; }
+      tl.forEach((ln, k) => {
+        room(LH);
+        if (!k) T((idx + 1) + '.', 61.5, dy + 12, 14);
+        T(ln, 79, dy + 12, 14);
+        dy += LH;
+      });
+      const desc = clean(d.desc).replace(/\s+$/, '');
+      if (desc) for (const para of desc.split('\n')) {
+        const lines = wrapRich(para, 14, 474);
+        if (!lines.length) { dy += LH; continue; }
+        for (const ln of lines) {
+          room(LH);
+          let x = 79;
+          for (const seg of ln) { T(seg.s, x, dy + 12, 14, { b: seg.b }); x += seg.w; }
+          dy += LH;
+        }
+      }
+      if (d.photos.length) {
+        dy += 14;
+        let x = IX, rowH = 0;
+        for (const ph of d.photos) {
+          const s = Math.min(MAXW / ph.w, MAXH / ph.h, 1), w = ph.w * s, h = ph.h * s;
+          if (x > IX && x + w > IX + MAXW + 0.5) { dy += rowH + GAP; x = IX; rowH = 0; }
+          if (dy + h > DBOT) { newPage(); dy = TOPY; x = IX; rowH = 0; }
+          ops.push({ t: 'img', id: ph.id, x, y: dy, w, h });
+          x += w + GAP;
+          rowH = Math.max(rowH, h);
+        }
+        dy += rowH + 6;
+      }
+    });
+  }
+  return pages;
+}
+
+/* ================= Pratinjau: gambar halaman ke canvas ================= */
+function drawPage(cv, ops, imgs) {
+  const s = cv.width / PW;
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, cv.width, cv.height);
+  c.setTransform(s, 0, 0, s, 0, 0);
+  for (const o of ops) {
+    if (o.t === 'text') {
+      c.font = (o.i ? 'italic ' : '') + (o.b ? 'bold ' : '') + o.size + 'px Arial, Helvetica, "Liberation Sans", sans-serif';
+      c.fillStyle = '#000';
+      c.fillText(o.s, o.x, o.y, o.w * 1.03 + 0.5);
+    } else if (o.t === 'line') {
+      c.lineWidth = o.w; c.strokeStyle = '#000'; c.lineCap = 'butt';
+      c.beginPath(); c.moveTo(o.x1, o.y1); c.lineTo(o.x2, o.y2); c.stroke();
+    } else if (o.t === 'rect') {
+      if (o.fill) { c.fillStyle = 'rgb(' + o.fill.join(',') + ')'; c.fillRect(o.x, o.y, o.w, o.h); }
+      if (o.lw > 0) { c.lineWidth = o.lw; c.strokeStyle = '#000'; c.strokeRect(o.x, o.y, o.w, o.h); }
+    } else if (o.t === 'img') {
+      const im = imgs.get(o.id);
+      if (im) c.drawImage(im, o.x, o.y, o.w, o.h);
+    } else if (o.t === 'logo') {
+      const k = o.w / LOGO.w;
+      c.save(); c.translate(o.x, o.y); c.scale(k, k);
+      c.fillStyle = BLUE; c.fill(new Path2D(LOGO_D.blue));
+      c.fillStyle = RED; c.fill(new Path2D(LOGO_D.red));
+      c.restore();
+    } else if (o.t === 'sign') {
+      const f = signFit(o.sign, o);
+      c.save(); c.translate(f.tx, f.ty); c.scale(f.k, f.k);
+      c.lineWidth = f.lw / f.k; c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = '#000';
+      c.beginPath(); traceStrokes(c, o.sign.s); c.stroke();
+      c.restore();
+    }
+  }
+}
+
+/* ================= Pembuat PDF ================= */
+function pdfStr(s) {
+  let o = '';
+  for (const ch of clean(s).replace(/\n/g, ' ')) {
+    let c = ch.charCodeAt(0);
+    if (c > 255) c = CP1252.get(c) || 63;
+    if (c === 40 || c === 41 || c === 92) o += '\\' + String.fromCharCode(c);
+    else if (c < 32 || c > 126) o += '\\' + c.toString(8).padStart(3, '0');
+    else o += String.fromCharCode(c);
+  }
+  return o;
+}
+function pageStream(ops, imgNo) {
+  const f = n => String(Math.round(n * 100) / 100);
+  const Y = y => PH - y;
+  let s = '0 0 0 rg 0 0 0 RG\n';
+  for (const o of ops) {
+    if (o.t === 'text') {
+      const font = o.b ? (o.i ? 'F4' : 'F2') : (o.i ? 'F3' : 'F1');
+      s += 'BT /' + font + ' ' + f(o.size) + ' Tf 1 0 0 1 ' + f(o.x) + ' ' + f(Y(o.y)) + ' Tm (' + pdfStr(o.s) + ') Tj ET\n';
+    } else if (o.t === 'line') {
+      s += f(o.w) + ' w ' + f(o.x1) + ' ' + f(Y(o.y1)) + ' m ' + f(o.x2) + ' ' + f(Y(o.y2)) + ' l S\n';
+    } else if (o.t === 'rect') {
+      const box = f(o.x) + ' ' + f(Y(o.y + o.h)) + ' ' + f(o.w) + ' ' + f(o.h) + ' re';
+      if (o.fill) s += o.fill.map(v => f(v / 255)).join(' ') + ' rg ' + box + ' f 0 0 0 rg\n';
+      if (o.lw > 0) s += f(o.lw) + ' w ' + box + ' S\n';
+    } else if (o.t === 'img') {
+      s += 'q ' + f(o.w) + ' 0 0 ' + f(o.h) + ' ' + f(o.x) + ' ' + f(Y(o.y + o.h)) + ' cm /Im' + imgNo.get(o.id) + ' Do Q\n';
+    } else if (o.t === 'logo') {
+      const k = o.w / LOGO.w;
+      const poly = (polys, hex) => {
+        let t = [1, 3, 5].map(n => f(parseInt(hex.slice(n, n + 2), 16) / 255)).join(' ') + ' rg\n';
+        for (const p of polys) {
+          for (let n = 0; n < p.length; n += 2) t += f(o.x + p[n] * k) + ' ' + f(Y(o.y + p[n + 1] * k)) + (n ? ' l ' : ' m ');
+          t += 'h\n';
+        }
+        return t + 'f\n';
+      };
+      s += poly(LOGO.blue, BLUE) + poly(LOGO.red, RED) + '0 0 0 rg\n';
+    } else if (o.t === 'sign') {
+      const ft = signFit(o.sign, o);
+      const px = x => ft.tx + ft.k * x, py = y => Y(ft.ty + ft.k * y);
+      s += 'q 1 J 1 j ' + f(ft.lw) + ' w\n';
+      for (const st of o.sign.s) {
+        let cx = 0, cy = 0;
+        for (const c of strokeCmds(st)) {
+          if (c[0] === 'M') { cx = px(c[1]); cy = py(c[2]); s += f(cx) + ' ' + f(cy) + ' m '; }
+          else if (c[0] === 'L') { cx = px(c[1]); cy = py(c[2]); s += f(cx) + ' ' + f(cy) + ' l '; }
+          else { /* kurva kuadratik diubah ke kubik karena PDF hanya mengenal kubik */
+            const qx = px(c[1]), qy = py(c[2]), ex = px(c[3]), ey = py(c[4]);
+            s += f(cx + 2 / 3 * (qx - cx)) + ' ' + f(cy + 2 / 3 * (qy - cy)) + ' ' + f(ex + 2 / 3 * (qx - ex)) + ' ' + f(ey + 2 / 3 * (qy - ey)) + ' ' + f(ex) + ' ' + f(ey) + ' c ';
+            cx = ex; cy = ey;
+          }
+        }
+        s += 'S\n';
+      }
+      s += 'Q\n';
+    }
+  }
+  return s;
+}
+function b64bytes(dataUrl) {
+  const b = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+function buildPDF(pages, photos, title) {
+  const parts = [], xref = [];
+  let size = 0;
+  const bytes = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+  const w = x => { const u = typeof x === 'string' ? bytes(x) : x; parts.push(u); size += u.length; };
+  const obj = (n, dict, stream) => {
+    xref[n] = size;
+    w(n + ' 0 obj\n');
+    if (stream) { w('<< ' + dict + ' /Length ' + stream.length + ' >>\nstream\n'); w(stream); w('\nendstream\n'); }
+    else w('<< ' + dict + ' >>\n');
+    w('endobj\n');
+  };
+  let n = 7;
+  const imgNo = new Map();
+  for (const ops of pages) for (const o of ops) if (o.t === 'img' && !imgNo.has(o.id)) imgNo.set(o.id, ++n);
+  const pageNo = pages.map(() => [++n, ++n]);
+  const d = new Date();
+  const stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
+
+  w('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '/Type /Catalog /Pages 2 0 R');
+  obj(2, '/Type /Pages /Count ' + pages.length + ' /Kids [' + pageNo.map(p => p[0] + ' 0 R').join(' ') + ']');
+  ['Helvetica', 'Helvetica-Bold', 'Helvetica-Oblique', 'Helvetica-BoldOblique'].forEach((name, i) =>
+    obj(3 + i, '/Type /Font /Subtype /Type1 /BaseFont /' + name + ' /Encoding /WinAnsiEncoding'));
+  obj(7, '/Title (' + pdfStr(title) + ') /Producer (Visiting Report MSS) /CreationDate (D:' + stamp + ')');
+  for (const [id, num] of imgNo) {
+    const ph = photos.get(id);
+    obj(num, '/Type /XObject /Subtype /Image /Width ' + ph.w + ' /Height ' + ph.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode', b64bytes(ph.data));
+  }
+  pages.forEach((ops, i) => {
+    const ids = [...new Set(ops.filter(o => o.t === 'img').map(o => imgNo.get(o.id)))];
+    const xo = ids.length ? ' /XObject << ' + ids.map(k => '/Im' + k + ' ' + k + ' 0 R').join(' ') + ' >>' : '';
+    obj(pageNo[i][0], '/Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH + '] /Resources << /ProcSet [/PDF /Text /ImageC] /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >>' + xo + ' >> /Contents ' + pageNo[i][1] + ' 0 R');
+    obj(pageNo[i][1], '', bytes(pageStream(ops, imgNo)));
+  });
+  const start = size;
+  w('xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n');
+  for (let k = 1; k <= n; k++) w(String(xref[k]).padStart(10, '0') + ' 00000 n \n');
+  w('trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R /Info 7 0 R >>\nstartxref\n' + start + '\n%%EOF\n');
+  const out = new Uint8Array(size);
+  let off = 0;
+  for (const p of parts) { out.set(p, off); off += p.length; }
+  return out;
+}
+
+/* ================= Penyimpanan draft di perangkat ================= */
+const store = (() => {
+  let db = null, mode = 'none';
+  const openDb = () => new Promise(res => {
+    let done = false;
+    const fin = () => { if (!done) { done = true; res(); } };
+    setTimeout(fin, 1500); /* beberapa browser tidak pernah menjawab saat dibuka dari file lokal */
+    try {
+      const rq = indexedDB.open('mss-visiting-report', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+      rq.onsuccess = () => { if (done) return; db = rq.result; mode = 'idb'; fin(); };
+      rq.onerror = fin; rq.onblocked = fin;
+    } catch (e) { fin(); }
+  });
+  return {
+    get mode() { return mode; },
+    async init() {
+      await openDb();
+      if (!db) { try { localStorage.setItem('vr:t', '1'); localStorage.removeItem('vr:t'); mode = 'ls'; } catch (e) { mode = 'none'; } }
+    },
+    get(key) {
+      if (mode === 'idb') return new Promise(res => {
+        try { const rq = db.transaction('kv').objectStore('kv').get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(undefined); }
+        catch (e) { res(undefined); }
+      });
+      if (mode === 'ls') { try { return Promise.resolve(JSON.parse(localStorage.getItem('vr:' + key) || 'null') || undefined); } catch (e) { return Promise.resolve(undefined); } }
+      return Promise.resolve(undefined);
+    },
+    set(key, val) {
+      if (mode === 'idb') return new Promise((res, rej) => {
+        try {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(val, key);
+          tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+        } catch (e) { rej(e); }
+      });
+      if (mode === 'ls') { try { localStorage.setItem('vr:' + key, JSON.stringify(val)); return Promise.resolve(); } catch (e) { return Promise.reject(e); } }
+      return Promise.reject(new Error('no-storage'));
+    }
+  };
+})();
+
+/* ================= Isi report ================= */
+const person = () => ({ id: uid(), name: '', title: '', sign: null });
+function blankState(prev) {
+  return {
+    v: 1, date: todayISO(), customer: '', location: '', job: '', jobNumber: '', timeIn: '', timeOut: '',
+    activities: [{ id: uid(), activity: '', result: '' }], notes: '',
+    engineers: prev && prev.engineers.length ? prev.engineers.map(e => ({ id: uid(), name: e.name, title: e.title, sign: e.sign })) : [person()],
+    customers: [person()], docs: []
+  };
+}
+/* Data dari penyimpanan atau dari file dianggap belum tentu benar: setiap isian diperiksa ulang bentuknya. */
+function normalize(d) {
+  const s = v => typeof v === 'string' ? v : '';
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+  const sign = v => {
+    if (!v || !Array.isArray(v.s)) return null;
+    const out = [];
+    for (const st of v.s) {
+      if (!Array.isArray(st)) continue;
+      const pts = [];
+      for (const p of st) if (Array.isArray(p) && Number.isFinite(+p[0]) && Number.isFinite(+p[1])) pts.push([+p[0], +p[1]]);
+      if (pts.length) out.push(pts);
+    }
+    return out.length ? { s: out } : null;
+  };
+  const people = v => { const l = arr(v).map(p => ({ id: uid(), name: s(p.name), title: s(p.title), sign: sign(p.sign) })); return l.length ? l : [person()]; };
+  const acts = arr(d.activities).map(a => ({ id: uid(), activity: s(a.activity), result: s(a.result) }));
+  const docs = arr(d.docs).map(x => ({
+    id: uid(), title: s(x.title), desc: s(x.desc),
+    photos: arr(x.photos).filter(p => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s(p.data)) && p.w > 0 && p.h > 0)
+      .map(p => ({ id: uid(), data: p.data, w: Math.round(+p.w), h: Math.round(+p.h) }))
+  }));
+  return {
+    v: 1, date: dateParts(d.date) ? d.date : '', customer: s(d.customer), location: s(d.location), job: s(d.job), jobNumber: s(d.jobNumber),
+    timeIn: /^\d{2}:\d{2}$/.test(d.timeIn) ? d.timeIn : '', timeOut: /^\d{2}:\d{2}$/.test(d.timeOut) ? d.timeOut : '',
+    activities: acts.length ? acts : [{ id: uid(), activity: '', result: '' }], notes: s(d.notes),
+    engineers: people(d.engineers), customers: people(d.customers), docs
+  };
+}
+let state = blankState();
+
+/* ================= Bantuan DOM ================= */
+const $ = (sel, root) => (root || document).querySelector(sel);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c); }
+  return e;
+}
+function grow(t) { if (!t.offsetParent) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+function growAll(root) { (root || document).querySelectorAll('textarea').forEach(grow); }
+function setStatus(t) { $('#status').textContent = t; }
+function field(labelText, input, hint) {
+  return h('div', { class: 'field' }, h('label', { for: input.id, text: labelText }), input, hint ? h('p', { class: 'hint', text: hint }) : null);
+}
+function ask(title, text, ok, cancel) {
+  return new Promise(res => {
+    const d = $('#dlgAsk');
+    $('#askTitle').textContent = title;
+    $('#askText').textContent = text;
+    $('#askOk').textContent = ok || 'Ya';
+    $('#askCancel').textContent = cancel || 'Batal';
+    $('#askCancel').hidden = cancel === null;
+    d.returnValue = '';
+    d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true });
+    d.showModal();
+  });
+}
+const tell = (title, text) => ask(title, text, 'Tutup', null);
+
+/* ================= Simpan otomatis ================= */
+let saveTimer = null;
+function changed() {
+  if (store.mode !== 'none') setStatus('Menyimpan...');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 500);
+  schedulePreview();
+}
+async function save() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (store.mode === 'none') { setStatus('Simpan otomatis tidak aktif'); return; }
+  const stamp = () => { const d = new Date(); return pad2(d.getHours()) + '.' + pad2(d.getMinutes()); };
+  try {
+    await store.set('draft', state);
+    setStatus('Tersimpan otomatis ' + stamp());
+  } catch (e) {
+    try {
+      await store.set('draft', Object.assign({}, state, { docs: state.docs.map(x => Object.assign({}, x, { photos: [] })) }));
+      setStatus('Tersimpan tanpa foto, memori browser penuh');
+    } catch (e2) { setStatus('Simpan otomatis gagal'); }
+  }
+}
+
+/* ================= Tampilan daftar ================= */
+function renderActs(focusLast) {
+  const box = $('#acts');
+  box.replaceChildren(...state.activities.map((a, i) => {
+    const ta = h('textarea', { id: 'aa' + a.id, rows: 1, placeholder: 'Pekerjaan yang dilakukan' });
+    const tr = h('textarea', { id: 'ar' + a.id, rows: 1, placeholder: 'Hasil, contoh: OK' });
+    ta.value = a.activity; tr.value = a.result;
+    ta.addEventListener('input', () => { a.activity = ta.value; grow(ta); changed(); });
+    tr.addEventListener('input', () => { a.result = tr.value; grow(tr); changed(); });
+    const del = h('button', { type: 'button', class: 'link del act-del', text: 'Hapus', 'aria-label': 'Hapus activity ' + (i + 1), onclick: async () => {
+      if ((a.activity.trim() || a.result.trim()) && !await ask('Hapus activity ' + (i + 1) + '?', 'Isi Activity dan Result pada baris ini ikut terhapus.', 'Hapus')) return;
+      if (state.activities.length === 1) { a.activity = ''; a.result = ''; } else state.activities.splice(i, 1);
+      renderActs(); changed();
+    } });
+    return h('div', { class: 'act' },
+      h('div', { class: 'act-no', text: (i + 1) + '.' }),
+      h('div', { class: 'act-a' }, h('label', { for: ta.id, text: 'Activity' }), ta),
+      h('div', { class: 'act-r' }, h('label', { for: tr.id, text: 'Result' }), tr),
+      del);
+  }));
+  growAll(box);
+  if (focusLast) { const t = box.querySelectorAll('.act-a textarea'); t[t.length - 1].focus(); }
+}
+
+function renderPeople(kind, focusLast) {
+  const list = state[kind], label = kind === 'engineers' ? 'Engineer' : 'Customer';
+  const box = $('#' + kind);
+  box.replaceChildren(...list.map((p, i) => {
+    const who = label + (list.length > 1 ? ' ' + (i + 1) : '');
+    const nm = h('input', { type: 'text', id: 'pn' + p.id, placeholder: 'Nama ' + label.toLowerCase(), autocomplete: 'off' });
+    const tt = h('input', { type: 'text', id: 'pt' + p.id, placeholder: kind === 'engineers' ? 'Contoh: System Analyst' : 'Boleh dikosongkan', autocomplete: 'off' });
+    nm.value = p.name; tt.value = p.title;
+    nm.addEventListener('input', () => { p.name = nm.value; changed(); });
+    tt.addEventListener('input', () => { p.title = tt.value; changed(); });
+    const sb = h('button', { type: 'button', class: 'signbox', 'aria-label': (p.sign ? 'Ulangi tanda tangan ' : 'Buat tanda tangan ') + who, onclick: () => pad.open(kind, p, who) });
+    if (p.sign) sb.innerHTML = signSvg(p.sign);
+    else sb.append(h('span', { class: 'flag', text: 'Tanda tangan di sini' }));
+    return h('div', { class: 'person' },
+      h('div', { class: 'item-head' },
+        h('b', { text: who + ' Sign:' }),
+        h('span', null,
+          p.sign ? h('button', { type: 'button', class: 'link', text: 'Hapus tanda tangan', onclick: () => { p.sign = null; renderPeople(kind); changed(); } }) : null,
+          list.length > 1 ? h('button', { type: 'button', class: 'link del', text: 'Hapus', 'aria-label': 'Hapus ' + who, onclick: async () => {
+            if ((p.name.trim() || p.sign) && !await ask('Hapus ' + who + '?', 'Nama dan tanda tangannya ikut terhapus.', 'Hapus')) return;
+            list.splice(i, 1); renderPeople(kind); changed();
+          } }) : null)),
+      sb, field('Nama', nm), field('Jabatan', tt));
+  }));
+  if (focusLast) { const t = box.querySelectorAll('.signbox'); t[t.length - 1].focus(); }
+}
+
+function readPhoto(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * k)), hh = Math.max(1, Math.round(img.naturalHeight * k));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = hh;
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, w, hh);
+        g.drawImage(img, 0, 0, w, hh);
+        const data = c.toDataURL('image/jpeg', 0.86);
+        URL.revokeObjectURL(url);
+        if (!/^data:image\/jpeg/.test(data)) throw new Error('jpeg');
+        res({ id: uid(), data, w, h: hh });
+      } catch (e) { URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    img.src = url;
+  });
+}
+const imgCache = new Map();
+function loadImg(ph) {
+  let p = imgCache.get(ph.id);
+  if (!p) {
+    p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Foto tidak bisa ditampilkan')); im.src = ph.data; });
+    imgCache.set(ph.id, p);
+  }
+  return p;
+}
+
+function renderDocs(focusLast) {
+  const box = $('#docs');
+  if (!state.docs.length) {
+    box.replaceChildren(h('p', { class: 'empty', text: 'Belum ada dokumentasi. Halaman Dokumentasi hanya ikut dicetak kalau ada isinya. Tambahkan catatan atau foto pekerjaan lewat tombol di bawah.' }));
+    return;
+  }
+  box.replaceChildren(...state.docs.map((d, i) => {
+    const ti = h('input', { type: 'text', id: 'dt' + d.id, placeholder: 'Contoh: Update database', autocomplete: 'off' });
+    const de = h('textarea', { id: 'dd' + d.id, rows: 2, placeholder: 'Penjelasan singkat' });
+    ti.value = d.title; de.value = d.desc;
+    ti.addEventListener('input', () => { d.title = ti.value; changed(); });
+    de.addEventListener('input', () => { d.desc = de.value; grow(de); changed(); });
+    const msg = h('p', { class: 'hint', role: 'status' });
+    const file = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    const add = h('button', { type: 'button', class: 'btn', text: 'Tambah foto', onclick: () => file.click() });
+    file.addEventListener('change', async () => {
+      const files = Array.from(file.files);
+      file.value = '';
+      if (!files.length) return;
+      add.disabled = true;
+      const bad = [];
+      for (let k = 0; k < files.length; k++) {
+        msg.textContent = 'Memproses foto ' + (k + 1) + ' dari ' + files.length + '...';
+        try { d.photos.push(await readPhoto(files[k])); } catch (e) { bad.push(files[k].name); }
+      }
+      renderDocs(); changed();
+      if (bad.length) tell('Foto tidak terbaca', 'File berikut tidak bisa dibuka sebagai gambar: ' + bad.join(', ') + '. Coba simpan ulang sebagai JPG atau PNG, lalu tambahkan lagi.');
+    });
+    const photos = d.photos.length ? h('div', { class: 'photos' }, d.photos.map((p, k) => h('figure', { class: 'photo' },
+      h('img', { src: p.data, alt: 'Foto ' + (k + 1) + ' dokumentasi ' + (i + 1) }),
+      h('button', { type: 'button', class: 'link del', text: 'Hapus foto', 'aria-label': 'Hapus foto ' + (k + 1) + ' dokumentasi ' + (i + 1), onclick: () => { d.photos.splice(k, 1); imgCache.delete(p.id); renderDocs(); changed(); } })))) : null;
+    return h('div', { class: 'doc' },
+      h('div', { class: 'item-head' },
+        h('b', { text: 'Dokumentasi ' + (i + 1) }),
+        h('button', { type: 'button', class: 'link del', text: 'Hapus', 'aria-label': 'Hapus dokumentasi ' + (i + 1), onclick: async () => {
+          if ((d.title.trim() || d.desc.trim() || d.photos.length) && !await ask('Hapus dokumentasi ' + (i + 1) + '?', 'Judul, keterangan, dan fotonya ikut terhapus.', 'Hapus')) return;
+          state.docs.splice(i, 1); renderDocs(); changed();
+        } })),
+      field('Judul', ti),
+      field('Keterangan', de, 'Apit teks dengan tanda bintang untuk huruf tebal, contoh: *SetVars;LOT;PH26110001*'),
+      photos, add, file, msg);
+  }));
+  growAll(box);
+  if (focusLast) { const t = box.querySelectorAll('input[type=text]'); t[t.length - 1].focus(); }
+}
+
+function fillStatic() {
+  document.querySelectorAll('[data-k]').forEach(el => { el.value = state[el.dataset.k] || ''; });
+  $('#date-out').textContent = fmtDate(state.date) ? 'Tercetak: ' + fmtDate(state.date) : '';
+  for (const k of ['date', 'customer']) { $('#' + k).removeAttribute('aria-invalid'); $('#' + k + '-err').hidden = true; }
+}
+function renderAll() { fillStatic(); renderActs(); renderPeople('engineers'); renderPeople('customers'); renderDocs(); growAll(); }
+
+/* ================= Kotak tanda tangan ================= */
+const pad = (() => {
+  const dlg = $('#dlgSign'), cv = $('#pad'), ctx = cv.getContext('2d');
+  let strokes = [], cur = null, target = null, W = 0, H = 0;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10]; };
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const gy = Math.round(H * 0.74) + 0.5;
+    ctx.lineWidth = 1; ctx.strokeStyle = '#8b9099'; ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(16, gy); ctx.lineTo(W - 16, gy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
+    ctx.beginPath(); traceStrokes(ctx, strokes); ctx.stroke();
+    $('#padOk').disabled = !strokes.length;
+    $('#padClear').disabled = !strokes.length;
+  }
+  function fit() {
+    const r = cv.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* penunjuk sudah lepas */ }
+    cur = [pt(e)]; strokes.push(cur); draw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!cur) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of (evs.length ? evs : [e])) {
+      const p = pt(ev), l = cur[cur.length - 1];
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 1.2) cur.push(p);
+    }
+    draw();
+  });
+  const end = () => { cur = null; };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  $('#padClear').addEventListener('click', () => { strokes = []; cur = null; draw(); });
+  $('#padCancel').addEventListener('click', () => dlg.close());
+  $('#padOk').addEventListener('click', () => {
+    if (!strokes.length || !target) return;
+    target.p.sign = { s: strokes.map(st => st.map(p => [p[0], p[1]])) };
+    const kind = target.kind;
+    dlg.close();
+    renderPeople(kind); changed();
+  });
+  dlg.addEventListener('close', () => { strokes = []; cur = null; target = null; });
+  window.addEventListener('resize', () => { if (dlg.open) fit(); });
+  return {
+    open(kind, p, who) {
+      target = { kind, p }; strokes = []; cur = null;
+      $('#signTitle').textContent = 'Tanda tangan ' + who + (p.name.trim() ? ': ' + p.name.trim() : '');
+      dlg.showModal();
+      fit();
+    }
+  };
+})();
+
+/* ================= Pratinjau ================= */
+let prevTimer = null, prevSeq = 0, prevDirty = true;
+const previewShown = () => getComputedStyle($('#preview')).display !== 'none';
+function schedulePreview() { prevDirty = true; clearTimeout(prevTimer); prevTimer = setTimeout(renderPreview, 300); }
+function photoMap() { const m = new Map(); state.docs.forEach(d => d.photos.forEach(p => m.set(p.id, p))); return m; }
+async function renderPreview() {
+  if (!previewShown()) return;
+  const seq = ++prevSeq, info = $('#pageInfo'), box = $('#pages');
+  if (!box.children.length) info.textContent = 'Menyusun pratinjau...';
+  try {
+    const pages = layout(state), photos = photoMap(), imgs = new Map();
+    for (const ops of pages) for (const o of ops) if (o.t === 'img' && !imgs.has(o.id)) imgs.set(o.id, await loadImg(photos.get(o.id)));
+    if (seq !== prevSeq) return;
+    while (box.children.length > pages.length) box.lastChild.remove();
+    while (box.children.length < pages.length) { const cv = h('canvas', { class: 'page', role: 'img' }); cv.width = 1240; cv.height = Math.round(1240 * PH / PW); box.append(cv); }
+    pages.forEach((ops, i) => { box.children[i].setAttribute('aria-label', 'Pratinjau halaman ' + (i + 1) + ' dari ' + pages.length); drawPage(box.children[i], ops, imgs); });
+    info.textContent = pages.length + ' halaman';
+    prevDirty = false;
+  } catch (e) {
+    info.textContent = 'Pratinjau gagal disusun (' + (e && e.message || e) + '). Isi formulir tetap tersimpan, coba ubah isian lalu lihat lagi.';
+  }
+}
+let formScroll = 0;
+function setView(v) {
+  if (document.body.dataset.view === v) return;
+  if (v === 'preview') formScroll = window.scrollY;
+  document.body.dataset.view = v;
+  $('#btnView').textContent = v === 'preview' ? 'Kembali mengisi' : 'Pratinjau';
+  if (v === 'preview') { window.scrollTo(0, 0); renderPreview(); }
+  else { growAll(); window.scrollTo(0, formScroll); }
+}
+
+/* ================= Buat PDF ================= */
+function validate() {
+  let first = null;
+  for (const [k, msg] of [['date', 'Isi tanggal kunjungan.'], ['customer', 'Isi nama customer.']]) {
+    const el = $('#' + k), er = $('#' + k + '-err'), bad = !String(state[k] || '').trim();
+    if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    er.hidden = !bad; er.textContent = bad ? msg : '';
+    if (bad && !first) first = el;
+  }
+  if (!first) return true;
+  setView('form');
+  first.focus();
+  first.scrollIntoView({ block: 'center' });
+  return false;
+}
+let pdfUrl = null, pdfFile = null, pdfName = '';
+async function makePdf() {
+  if (!validate()) return;
+  const btns = document.querySelectorAll('[data-act=pdf]');
+  btns.forEach(b => { b.disabled = true; b.textContent = 'Membuat PDF...'; });
+  try {
+    await new Promise(r => setTimeout(r, 30)); /* beri kesempatan tombol berganti tulisan dulu */
+    const pages = layout(state);
+    const data = buildPDF(pages, photoMap(), 'Visiting Report ' + fmtDate(state.date) + ' ' + state.customer);
+    const blob = new Blob([data], { type: 'application/pdf' });
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    pdfUrl = URL.createObjectURL(blob);
+    pdfName = fileStem(state) + '.pdf';
+    try { pdfFile = new File([blob], pdfName, { type: 'application/pdf' }); } catch (e) { pdfFile = null; }
+    const kb = blob.size / 1024;
+    $('#pdfName').textContent = pdfName;
+    $('#pdfInfo').textContent = pages.length + ' halaman, ' + (kb >= 1024 ? (kb / 1024).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(kb)) + ' KB');
+    const notes = [];
+    for (const [kind, label] of [['engineers', 'Engineer'], ['customers', 'Customer']]) state[kind].forEach((p, i) => {
+      if (!p.sign) notes.push('Tanda tangan ' + label + (state[kind].length > 1 ? ' ' + (i + 1) : '') + (p.name.trim() ? ' (' + p.name.trim() + ')' : '') + ' masih kosong.');
+    });
+    if (!state.timeIn || !state.timeOut) notes.push('Time In atau Time Out belum diisi.');
+    $('#pdfNotes').replaceChildren(...notes.map(t => h('li', { text: t })));
+    $('#pdfNotes').hidden = !notes.length;
+    $('#pdfMsg').textContent = '';
+    let canShare = false;
+    try { canShare = !!(pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })); } catch (e) { canShare = false; }
+    $('#pdfShare').hidden = !canShare;
+    $('#dlgPdf').showModal();
+  } catch (e) {
+    tell('PDF gagal dibuat', 'Terjadi kesalahan saat menyusun PDF (' + (e && e.message || e) + '). Isi formulir tidak hilang. Coba kurangi jumlah foto, lalu buat PDF lagi.');
+  } finally {
+    btns.forEach(b => { b.disabled = false; b.textContent = 'Buat PDF'; });
+  }
+}
+function download(url, name) {
+  const a = h('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ================= Pasang semua tombol ================= */
+function wire() {
+  $('#logo').innerHTML = '<svg viewBox="0 0 ' + LOGO.w + ' ' + LOGO.h + '" focusable="false"><path fill="' + BLUE + '" d="' + LOGO_D.blue + '"/><path fill="' + RED + '" d="' + LOGO_D.red + '"/></svg>';
+
+  document.querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => {
+    const k = el.dataset.k;
+    state[k] = el.value;
+    if (el.tagName === 'TEXTAREA') grow(el);
+    if (k === 'date') $('#date-out').textContent = fmtDate(state.date) ? 'Tercetak: ' + fmtDate(state.date) : '';
+    if ((k === 'date' || k === 'customer') && el.value.trim()) { el.removeAttribute('aria-invalid'); $('#' + k + '-err').hidden = true; }
+    changed();
+  }));
+
+  $('#addAct').addEventListener('click', () => { state.activities.push({ id: uid(), activity: '', result: '' }); renderActs(true); changed(); });
+  $('#addEng').addEventListener('click', () => { state.engineers.push(person()); renderPeople('engineers', true); changed(); });
+  $('#addCus').addEventListener('click', () => { state.customers.push(person()); renderPeople('customers', true); changed(); });
+  $('#addDoc').addEventListener('click', () => { state.docs.push({ id: uid(), title: '', desc: '', photos: [] }); renderDocs(true); changed(); });
+
+  document.querySelectorAll('[data-act=pdf]').forEach(b => b.addEventListener('click', makePdf));
+  $('#btnView').addEventListener('click', () => setView(document.body.dataset.view === 'preview' ? 'form' : 'preview'));
+
+  $('#btnNew').addEventListener('click', async () => {
+    if (!await ask('Mulai report baru?', 'Isi report yang sedang terbuka akan dikosongkan. Nama, jabatan, dan tanda tangan engineer tetap dipakai untuk report berikutnya.', 'Kosongkan')) return;
+    state = blankState(state);
+    imgCache.clear();
+    setView('form');
+    renderAll(); changed();
+    window.scrollTo(0, 0);
+  });
+
+  $('#btnExport').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    download(url, fileStem(state) + '.json');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  });
+  $('#btnImport').addEventListener('click', () => $('#importFile').click());
+  $('#importFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let obj = null;
+    try { obj = JSON.parse(await file.text()); } catch (err) { obj = null; }
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.activities)) {
+      tell('File tidak dikenali', 'File ini bukan file data Visiting Report. Pilih file .json yang dibuat lewat tombol Simpan file data.');
+      return;
+    }
+    if (!await ask('Buka file data ini?', 'Isi report yang sedang terbuka akan diganti dengan isi file ' + file.name + '.', 'Buka')) return;
+    state = normalize(obj);
+    imgCache.clear();
+    renderAll(); changed();
+  });
+
+  $('#pdfClose').addEventListener('click', () => $('#dlgPdf').close());
+  $('#pdfSave').addEventListener('click', () => {
+    download(pdfUrl, pdfName);
+    $('#pdfMsg').textContent = 'Unduhan dimulai. Cek folder Download di perangkat ini.';
+  });
+  $('#pdfShare').addEventListener('click', async () => {
+    try { await navigator.share({ files: [pdfFile], title: pdfName }); $('#pdfMsg').textContent = 'PDF sudah diteruskan ke aplikasi yang dipilih.'; }
+    catch (e) { if (!e || e.name !== 'AbortError') $('#pdfMsg').textContent = 'Bagikan tidak berhasil. Pakai tombol Unduh PDF.'; }
+  });
+
+  let rz = null;
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { growAll(); if (prevDirty) renderPreview(); }, 200); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) save(); });
+}
+
+async function start() {
+  wire();
+  renderAll();
+  await store.init();
+  let draft;
+  try { draft = await store.get('draft'); } catch (e) { draft = undefined; }
+  if (draft && typeof draft === 'object') { try { state = normalize(draft); } catch (e) { state = blankState(); } }
+  renderAll();
+  if (store.mode === 'none') {
+    setStatus('Simpan otomatis tidak aktif');
+    $('#storeNote').textContent = 'Browser ini tidak mengizinkan penyimpanan otomatis untuk halaman ini, jadi isian hilang saat halaman ditutup. Pakai Simpan file data sebelum menutup, lalu Buka file data untuk melanjutkan.';
+  } else {
+    setStatus(draft ? 'Draft terakhir dibuka' : 'Siap diisi');
+    $('#storeNote').textContent = 'Isian tersimpan otomatis di perangkat ini. Pakai Simpan file data bila report perlu dipindah ke perangkat lain atau diarsipkan supaya bisa diubah lagi.';
+  }
+  renderPreview();
+}
+/* Mode offline hanya aktif bila halaman dibuka dari alamat web (https) atau localhost.
+   Dibuka sebagai file biasa, bagian ini dilewati dan halaman berjalan seperti semula. */
+if ('serviceWorker' in navigator &&
+    (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+start();
+})();
+</script>
+</body>
+</html>
