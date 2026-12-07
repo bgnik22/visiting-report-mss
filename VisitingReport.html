@@ -48,7 +48,7 @@ h1,h2,h3,p,figure,ul{margin:0}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
 .btn.primary:active{background:#1e3766;border-color:#1e3766}
-.btn[disabled]{opacity:.55;cursor:default}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.55;cursor:default}
 .link{min-height:44px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--blue-d);font:bold 14px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .link.del{color:var(--red-d)}
 .link:hover,.link:active{background:var(--fill)}
@@ -67,7 +67,7 @@ h1,h2,h3,p,figure,ul{margin:0}
 label,.lbl{display:block;margin-bottom:4px;font-size:13px;font-weight:bold}
 .opt{font-weight:normal;color:var(--muted)}
 /* Garis hitam di bawah isian meniru garis isian pada formulir kertas. */
-input[type=text],input[type=date],input[type=time],textarea{display:block;width:100%;min-height:44px;margin:0;padding:10px;border:0;border-bottom:1.5px solid var(--ink);border-radius:var(--r) var(--r) 0 0;background:var(--fill);color:var(--ink);font:inherit;text-align:left;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=password],input[type=date],input[type=time],textarea{display:block;width:100%;min-height:44px;margin:0;padding:10px;border:0;border-bottom:1.5px solid var(--ink);border-radius:var(--r) var(--r) 0 0;background:var(--fill);color:var(--ink);font:inherit;text-align:left;-webkit-appearance:none;appearance:none}
 textarea{resize:none;overflow:hidden;line-height:1.35}
 ::placeholder{color:#5f6672;opacity:1}
 input:focus,textarea:focus{border-bottom-color:var(--blue)}
@@ -207,7 +207,16 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
 .day .sec-body{padding-bottom:16px}
 .day .empty{margin-bottom:12px}
 .day .btn{width:100%}
-.imp-text{margin:0 0 12px;font-size:14px}
+.imp-text{margin:0 0 12px;font-size:14px;overflow-wrap:anywhere}
+.gh-note{margin:0 0 12px;overflow-wrap:anywhere}
+.gh-note:empty,.job-msg:empty{margin:0}
+.gh-btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.job-msg{margin-top:10px;overflow-wrap:anywhere}
+.filebtns+.job-msg+.link,.filebtns+.link{margin-left:-10px}
+.gh-btns+.link{margin:4px 0 0 -10px}
+.dlg-body p+.field,.dlg-body .field+.field{margin-top:14px}
+.dlg-body .field+.err{margin-top:10px}
+.dlg-body .err:empty{margin:0}
 .home-note{padding:12px}
 @media (min-width:640px){
   .home{display:grid;gap:16px;width:calc(100% - 24px);max-width:780px;margin:16px auto}
@@ -282,15 +291,27 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
         <ul class="rlist" id="noDateList"></ul>
       </div>
     </section>
+    <section class="sheet day" aria-labelledby="ghTitle">
+      <h2 class="band" id="ghTitle">Riwayat di GitHub</h2>
+      <div class="sec-body">
+        <p class="imp-text" id="ghText"></p>
+        <p class="hint gh-note" id="ghNote" role="status"></p>
+        <div class="gh-btns">
+          <button type="button" class="btn" id="ghConnect">Sambungkan GitHub</button>
+          <button type="button" class="btn" id="ghSyncBtn" hidden>Sinkronkan sekarang</button>
+        </div>
+        <button type="button" class="link" id="ghOff" hidden>Putuskan sambungan</button>
+      </div>
+    </section>
     <section class="sheet day" aria-labelledby="impTitle">
       <h2 class="band" id="impTitle">File data</h2>
       <div class="sec-body">
-        <p class="imp-text">Masukkan report dari file .json yang dibuat lewat tombol Simpan file data, misalnya dari perangkat lain. Beberapa file boleh dipilih sekaligus. Tiap report masuk ke tanggal yang tertulis di filenya.</p>
+        <p class="imp-text">Masukkan report dari file .json buatan aplikasi ini, misalnya hasil Unduh file .json di perangkat lain. Beberapa file boleh dipilih sekaligus. Tiap report masuk ke tanggal yang tertulis di filenya.</p>
         <button type="button" class="btn" id="homeImport">Masukkan file data</button>
         <input type="file" id="homeImportFile" accept="application/json,.json" multiple hidden>
       </div>
     </section>
-    <p class="hint home-note" id="homeNote" hidden>Browser ini tidak mengizinkan penyimpanan untuk halaman ini, jadi report hilang saat halaman ditutup. Sebelum menutup, buka report lalu pakai Simpan file data.</p>
+    <p class="hint home-note" id="homeNote" hidden>Browser ini tidak mengizinkan penyimpanan untuk halaman ini, jadi report hilang saat halaman ditutup. Sebelum menutup, buka report lalu pakai Save Job atau Unduh file .json.</p>
   </div>
 </main>
 
@@ -381,10 +402,12 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
       <div class="sec-body">
         <p class="hint" id="storeNote"></p>
         <div class="filebtns">
-          <button type="button" class="btn" id="btnExport">Simpan file data</button>
+          <button type="button" class="btn" id="btnJob">Save Job</button>
           <button type="button" class="btn" id="btnImport">Buka file data</button>
           <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
+        <p class="hint job-msg" id="jobMsg" role="status"></p>
+        <button type="button" class="link" id="btnExport">Unduh file .json</button>
       </div>
     </section>
 
@@ -425,6 +448,30 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
     <div class="dlg-foot">
       <button class="btn" value="cancel" id="askCancel">Batal</button>
       <button class="btn primary" value="ok" id="askOk">Ya</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgGh" aria-labelledby="ghDlgTitle">
+  <form id="ghForm" novalidate>
+    <h2 class="dlg-head" id="ghDlgTitle">Sambungkan GitHub</h2>
+    <div class="dlg-body">
+      <p>Report disimpan sebagai file .json di folder visitingReport-data pada repository GitHub privat milik Anda.</p>
+      <div class="field">
+        <label for="ghRepo">Repository data</label>
+        <input type="text" id="ghRepo" placeholder="namaakun/visiting-report-data" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ghRepoHint">
+        <p class="hint" id="ghRepoHint">Harus repository privat, bukan repository tempat aplikasi ini dipasang.</p>
+      </div>
+      <div class="field">
+        <label for="ghToken">Token GitHub</label>
+        <input type="password" id="ghToken" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="ghTokenHint">
+        <p class="hint" id="ghTokenHint">Fine-grained token untuk repository itu saja, dengan izin Contents: Read and write. Token disimpan di perangkat ini dan hanya dikirim ke api.github.com.</p>
+      </div>
+      <p class="err" id="ghErr" role="alert"></p>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" id="ghCancel">Batal</button>
+      <button type="submit" class="btn primary" id="ghOk">Sambungkan</button>
     </div>
   </form>
 </dialog>
@@ -1083,13 +1130,21 @@ function cleanMeta(m) {
   const t = v => /^\d{2}:\d{2}$/.test(v) ? v : '';
   return {
     id: m.id, date: dateParts(m.date) ? m.date : '', customer: s(m.customer), location: s(m.location), jobNumber: s(m.jobNumber),
-    timeIn: t(m.timeIn), timeOut: t(m.timeOut), created: +m.created || 0, updated: +m.updated || 0, pdfAt: +m.pdfAt || 0
+    timeIn: t(m.timeIn), timeOut: t(m.timeOut), created: +m.created || 0, updated: +m.updated || 0, pdfAt: +m.pdfAt || 0,
+    file: s(m.file), sha: s(m.sha), repo: s(m.repo), supd: +m.supd || 0
   };
 }
 const metaOf = (r, st) => cleanMeta({
   id: r.id, date: st.date, customer: st.customer.trim(), location: st.location.trim(), jobNumber: st.jobNumber.trim(),
-  timeIn: st.timeIn, timeOut: st.timeOut, created: r.created, updated: r.updated, pdfAt: r.pdfAt
+  timeIn: st.timeIn, timeOut: st.timeOut, created: r.created, updated: r.updated, pdfAt: r.pdfAt,
+  file: r.file, sha: r.sha, repo: r.repo, supd: r.supd
 });
+/* Tanda sinkron GitHub sebuah report: nama file, sha isi file saat terakhir sama, repository, dan nilai updated saat itu. */
+const marksOf = r => ({
+  file: typeof r.file === 'string' ? r.file : '', sha: typeof r.sha === 'string' ? r.sha : '',
+  repo: typeof r.repo === 'string' ? r.repo : '', supd: +r.supd || 0
+});
+const recOf = (r, st) => Object.assign({ id: r.id, created: r.created, updated: r.updated, pdfAt: r.pdfAt }, marksOf(r), { state: st });
 const engOf = st => st.engineers.map(e => ({ name: e.name, title: e.title, sign: e.sign }));
 const engFilled = list => list.some(e => e.name.trim() || e.title.trim() || e.sign);
 function hasContent(st) {
@@ -1114,7 +1169,7 @@ async function loadIndex() {
       if (have.has(id)) continue;
       try {
         const rec = await store.get('r:' + id);
-        const m = metaOf({ id, created: +rec.created || 0, updated: +rec.updated || 0, pdfAt: +rec.pdfAt || 0 }, normalize(rec.state));
+        const m = metaOf(Object.assign({ id, created: +rec.created || 0, updated: +rec.updated || 0, pdfAt: +rec.pdfAt || 0 }, marksOf(rec)), normalize(rec.state));
         if (m) { index.push(m); fix = true; }
       } catch (e) { /* report yang tidak terbaca dilewati */ }
     }
@@ -1195,6 +1250,7 @@ let saving = Promise.resolve(); /* antrean simpan, supaya dua penyimpanan tidak 
 const hhmm = t => { const d = new Date(t); return pad2(d.getHours()) + '.' + pad2(d.getMinutes()); };
 function changed() {
   if (rep) rep.dirty = true;
+  jobNote();
   if (store.mode !== 'none') setStatus('Menyimpan...');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 500);
@@ -1214,7 +1270,7 @@ async function writeReport(r, st, pdfMade) {
   r.updated = now;
   if (pdfMade) r.pdfAt = now;
   r.dirty = false;
-  const rec = { id: r.id, created: r.created, updated: r.updated, pdfAt: r.pdfAt, state: st };
+  const rec = recOf(r, st);
   let note = '';
   try { await store.set('r:' + r.id, rec); }
   catch (e) {
@@ -1229,6 +1285,7 @@ async function writeReport(r, st, pdfMade) {
   try { await store.set('idx', index); } catch (e) { /* ringkasan disusun ulang dari report saat halaman dibuka berikutnya */ }
   if (engFilled(engOf(st))) { lastEng = engOf(st); store.set('eng', lastEng).catch(() => {}); }
   if (rep === r) setStatus(store.mode === 'none' ? 'Simpan otomatis tidak aktif' : note || 'Tersimpan otomatis ' + hhmm(now));
+  if (rep === r && pdfMade) jobNote();
 }
 
 /* ================= Tampilan daftar ================= */
@@ -1518,10 +1575,12 @@ function repRow(m) {
   const time = m.timeIn && m.timeOut ? dot(m.timeIn) + ' - ' + dot(m.timeOut) : m.timeIn ? 'Time In ' + dot(m.timeIn) : '';
   const det = [m.jobNumber && 'Job ' + m.jobNumber, m.location, time].filter(Boolean).join(', ');
   const st = !m.pdfAt ? 'Draft, PDF belum dibuat' : isDone(m) ? 'PDF dibuat ' + stampOf(m.pdfAt) : 'Diubah lagi setelah PDF ' + stampOf(m.pdfAt);
+  const cloud = !gh ? '' : !onGh(m) ? 'Belum disimpan ke GitHub' : m.updated !== m.supd ? 'Ada perubahan yang belum disimpan ke GitHub' : '';
   return h('li', { class: 'rep' },
     h('button', { type: 'button', class: 'rep-open', onclick: () => openReport(m.id, true) },
       h('b', { text: name }), det ? h('span', { text: det }) : null,
-      h('span', null, h('i', { class: isDone(m) ? 'sq' : 'sq draft', 'aria-hidden': 'true' }), st)),
+      h('span', null, h('i', { class: isDone(m) ? 'sq' : 'sq draft', 'aria-hidden': 'true' }), st),
+      cloud ? h('span', { text: cloud }) : null),
     h('button', { type: 'button', class: 'link del', 'aria-label': 'Hapus report ' + name, onclick: () => removeReport(m) }, 'Hapus'));
 }
 function renderDay() {
@@ -1533,7 +1592,7 @@ function renderDay() {
   $('#noDateList').replaceChildren(...none.map(repRow));
   $('#noDate').hidden = !none.length;
 }
-function renderHome() { renderCal(); renderDay(); setStatus(homeStatus()); }
+function renderHome() { renderCal(); renderDay(); renderGh(); setStatus(homeStatus()); }
 function selectDate(iso, focus) {
   sel = iso;
   const p = dateParts(iso);
@@ -1567,6 +1626,7 @@ function showEditor() {
   $('#pageInfo').textContent = '';
   prevDirty = true; renderPreview();
   setStatus(rep.saved ? 'Tersimpan di perangkat ini' : 'Report baru, belum ada isian');
+  jobNote();
   $('#btnHome').focus({ preventScroll: true });
 }
 /* Tombol kembali di HP ikut berlaku: dari report kembali ke kalender, bukan keluar dari aplikasi. */
@@ -1585,7 +1645,7 @@ async function openReport(id, push) {
     }
     await saving;
     state = st;
-    rep = { id, created: +rec.created || Date.now(), updated: +rec.updated || 0, pdfAt: +rec.pdfAt || 0, saved: true, dirty: false };
+    rep = Object.assign({ id, created: +rec.created || Date.now(), updated: +rec.updated || 0, pdfAt: +rec.pdfAt || 0, saved: true, dirty: false }, marksOf(rec));
     imgCache.clear();
     showEditor();
     if (push) pushReport(id);
@@ -1595,7 +1655,7 @@ async function openReport(id, push) {
 function newReport(iso) {
   state = blankState(lastEng ? { engineers: lastEng } : null);
   state.date = iso;
-  rep = { id: newId(), created: Date.now(), updated: 0, pdfAt: 0, saved: false, dirty: false };
+  rep = { id: newId(), created: Date.now(), updated: 0, pdfAt: 0, saved: false, dirty: false, file: '', sha: '', repo: '', supd: 0 };
   imgCache.clear();
   showEditor();
   pushReport(rep.id);
@@ -1612,12 +1672,19 @@ async function goHome() {
   if (b) b.focus({ preventScroll: true });
 }
 async function removeReport(m) {
-  const when = m.date ? ' tanggal ' + fmtDate(m.date) : '';
-  if (!await ask('Hapus report ini?', 'Report ' + (m.customer || 'tanpa nama customer') + when + ' akan dihapus dari perangkat ini dan tidak bisa dikembalikan.', 'Hapus')) return;
-  try { await store.del('r:' + m.id); }
+  const when = m.date ? ' tanggal ' + fmtDate(m.date) : '', cloud = onGh(m);
+  if (!await ask('Hapus report ini?', 'Report ' + (m.customer || 'tanpa nama customer') + when + ' akan dihapus dari perangkat ini' +
+    (cloud ? ' dan filenya dihapus dari GitHub, jadi hilang juga di perangkat lain. Report' : ' dan') + ' tidak bisa dikembalikan.', 'Hapus')) return;
+  try { await queued(() => store.del('r:' + m.id)); }
   catch (e) { await tell('Report gagal dihapus', 'Penyimpanan browser menolak perubahan ini. Coba hapus sekali lagi.'); return; }
   index = index.filter(x => x.id !== m.id);
   try { await store.set('idx', index); } catch (e) { /* ringkasan disusun ulang saat halaman dibuka berikutnya */ }
+  if (cloud && onGh(m)) {
+    /* File di GitHub dihapus di belakang layar. Bila sedang tanpa internet, antreannya dicoba lagi saat sinkron berikutnya. */
+    ghQueue.push({ repo: m.repo, file: m.file, sha: m.sha });
+    store.set('ghq', ghQueue).catch(() => {});
+    ghLocked(ghFlush).catch(() => {});
+  }
   renderHome();
   $('#dayNew').focus();
 }
@@ -1694,6 +1761,406 @@ async function importFiles(files) {
   /* Tombol sempat nonaktif, jadi fokus dikembalikan dengan sengaja: ke tanggal report bila ada, kalau tidak ke tombolnya. */
   const cell = toCal ? $('#calGrid [aria-pressed=true]') : null;
   if (cell) { window.scrollTo(0, 0); cell.focus({ preventScroll: true }); } else btn.focus();
+}
+
+/* ================= Riwayat di GitHub ================= */
+/* Tiap report disimpan sebagai satu file .json di folder visitingReport-data pada repository privat milik pemakai,
+   supaya riwayat yang sama muncul di perangkat mana pun. Token hanya dikirim ke api.github.com.
+   Sebuah report dianggap sama dengan GitHub bila file, sha, dan repo terisi dan updated sama dengan supd. */
+const GH_API = 'https://api.github.com', GH_DIR = 'visitingReport-data';
+let gh = null;      /* { repo, token, branch } bila sudah disambungkan */
+let ghQueue = [];   /* file yang reportnya sudah dihapus di sini tetapi belum terhapus di GitHub: { repo, file, sha } */
+let ghChain = Promise.resolve(); /* pekerjaan GitHub dijalankan satu per satu */
+let ghJobs = 0, ghLast = 0, ghMsg = '', ghMsgBad = false, ghAuthBad = false;
+const ghSkip = new Map(); /* file di folder data yang ternyata bukan file report: nama -> sha, supaya tidak diambil berulang */
+const ghLocked = fn => { const p = ghChain.then(fn); ghChain = p.catch(() => {}); return p; };
+/* Tulisan ke penyimpanan ikut antrean simpan otomatis, supaya tidak saling mendahului dengan isian yang sedang diketik. */
+const queued = fn => { const p = saving.then(fn); saving = p.catch(() => {}); return p; };
+const ghFail = (status, message) => Object.assign(new Error(message || 'GitHub ' + status), { status });
+const onGh = m => !!(gh && m.sha && m.file && m.repo === gh.repo);
+const unsynced = m => !onGh(m) || m.updated !== m.supd;
+const ghPath = (name, c) => '/repos/' + (c || gh).repo + '/contents/' + GH_DIR + '/' + encodeURIComponent(name);
+/* Isi file data: isian report ditambah id dan waktu, supaya perangkat lain mengenali report yang sama. */
+const fileText = (r, st) => JSON.stringify(Object.assign({ id: r.id, created: r.created, updated: r.updated, pdfAt: r.pdfAt }, st));
+function b64utf8(text) {
+  const u = new TextEncoder().encode(text);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function ghCall(method, path, body, raw, cfg) {
+  const c = cfg || gh;
+  if (!c) throw ghFail('off');
+  const headers = { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28' };
+  const opt = { method, headers, cache: 'no-store' };
+  if (body) { headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  let res;
+  try { res = await fetch(GH_API + path, opt); } catch (e) { throw ghFail(0); }
+  if (!res.ok) {
+    let msg = '';
+    try { msg = String((await res.json()).message || ''); } catch (e) { msg = ''; }
+    throw ghFail(res.status, msg);
+  }
+  if (raw) return res.text();
+  try { return await res.json(); } catch (e) { return null; }
+}
+function ghWhy(e, repoName) {
+  const s = e && e.status, repo = repoName || (gh ? gh.repo : '');
+  if (s === 0) return 'Tidak bisa menghubungi GitHub. Periksa sambungan internet, lalu coba lagi.';
+  if (s === 401) return 'Token ditolak GitHub, mungkin salah ketik atau sudah kedaluwarsa.';
+  if (s === 404) return 'Repository ' + repo + ' tidak ditemukan dengan token ini. Periksa namanya, dan pastikan token diberi akses ke repository itu.';
+  if (s === 403 || s === 429) return /rate limit/i.test(e.message || '')
+    ? 'GitHub sedang membatasi jumlah permintaan. Coba lagi beberapa menit lagi.'
+    : 'GitHub menolak permintaan ini. Pastikan token punya izin Contents: Read and write untuk repository ' + repo + '.';
+  if (s === 'public') return 'Repository ' + repo + ' terbuka untuk umum. Report berisi nama customer, foto, dan tanda tangan, jadi hanya disimpan di repository privat.';
+  if (s === 'pages') return 'Repository ' + repo + ' memakai GitHub Pages, jadi isinya bisa dibuka lewat alamat web. Pakai repository privat lain yang tidak memakai Pages.';
+  if (s === 'conflict' || s === 409 || s === 422) return 'File di GitHub berubah saat report ini dikirim. Tekan Save Job sekali lagi.';
+  if (s === 413) return 'Report ini terlalu besar untuk dikirim ke GitHub. Kurangi jumlah foto, lalu coba lagi.';
+  if (s === 'off') return 'Sambungan GitHub sudah diputus.';
+  if (typeof s === 'number') return 'GitHub menjawab dengan kesalahan ' + s + '. Coba lagi beberapa saat lagi.';
+  return 'Terjadi kesalahan saat memproses data GitHub (' + (e && e.message || e) + '). Coba lagi.';
+}
+/* Repository data harus privat dan tidak dipublikasikan lewat Pages. Diperiksa lagi setiap kali akan dipakai. */
+async function ghCheck(c) {
+  const info = await ghCall('GET', '/repos/' + c.repo, null, false, c);
+  if (!info || info.private !== true) throw ghFail('public');
+  if (info.has_pages) throw ghFail('pages');
+  return info;
+}
+async function ghReady() {
+  if (!gh) throw ghFail('off');
+  const info = await ghCheck(gh);
+  ghAuthBad = false;
+  if (typeof info.default_branch === 'string' && info.default_branch && info.default_branch !== gh.branch) {
+    gh.branch = info.default_branch;
+    store.set('gh', gh).catch(() => {});
+  }
+}
+/* Daftar file .json di folder data: nama -> sha. complete false bila GitHub memotong daftarnya. */
+async function ghList() {
+  let out;
+  try { out = await ghCall('GET', '/repos/' + gh.repo + '/git/trees/' + gh.branch.split('/').map(encodeURIComponent).join('/') + '?recursive=1'); }
+  catch (e) {
+    if (e.status === 409) return { files: new Map(), complete: true }; /* repository masih kosong */
+    throw e;
+  }
+  const files = new Map();
+  for (const t of out && Array.isArray(out.tree) ? out.tree : []) {
+    if (!t || t.type !== 'blob' || typeof t.path !== 'string' || typeof t.sha !== 'string' || !t.path.startsWith(GH_DIR + '/')) continue;
+    const name = t.path.slice(GH_DIR.length + 1);
+    if (!name.includes('/') && /\.json$/i.test(name)) files.set(name, t.sha);
+  }
+  return { files, complete: !(out && out.truncated) };
+}
+async function ghFlush() {
+  if (!gh || !ghQueue.length) return;
+  for (const q of ghQueue.slice()) {
+    if (q.repo === gh.repo) {
+      try { await ghCall('DELETE', ghPath(q.file), { message: 'Hapus ' + q.file, sha: q.sha }); }
+      catch (e) {
+        /* 404: file sudah tidak ada. 409 atau 422: isinya sudah diubah dari perangkat lain, jadi dibiarkan. Selain itu dicoba lagi nanti. */
+        if (e.status !== 404 && e.status !== 409 && e.status !== 422) break;
+      }
+    }
+    ghQueue = ghQueue.filter(x => x !== q);
+  }
+  await store.set('ghq', ghQueue).catch(() => {});
+}
+/* Mengirim satu report. files adalah daftar file di GitHub saat ini dan ikut diperbarui.
+   Mengembalikan { file, sha }, atau null bila pemakai batal menimpa. */
+async function ghPush(r, text, stem, files, mayAsk) {
+  const repo = gh.repo, mine = !!(r.sha && r.file && r.repo === repo);
+  /* Nama file lama dipakai terus selama masih cocok dengan job number dan tanggal report. */
+  const keep = mine && r.file.startsWith(stem) && /^(-\d+)?\.json$/.test(r.file.slice(stem.length));
+  let name = r.file, sha = '';
+  if (keep) {
+    const cur = files.get(name);
+    if (cur === r.sha) sha = cur;
+    else if (cur !== undefined) {
+      if (!mayAsk) throw ghFail('conflict');
+      if (!await ask('File di GitHub sudah berubah', 'File ' + name + ' diubah dari perangkat lain setelah report ini terakhir disinkronkan. Timpa dengan isi report di perangkat ini?', 'Timpa', 'Batal')) return null;
+      sha = cur;
+    }
+  } else {
+    name = stem + '.json';
+    for (let n = 2; files.has(name); n++) name = stem + '-' + n + '.json';
+  }
+  const body = { message: (sha ? 'Update ' : 'Simpan ') + name, content: b64utf8(text) };
+  if (sha) body.sha = sha;
+  const out = await ghCall('PUT', ghPath(name), body);
+  const now = out && out.content && typeof out.content.sha === 'string' ? out.content.sha : '';
+  if (!now) throw ghFail('reply', 'jawaban GitHub tidak lengkap');
+  files.set(name, now);
+  if (mine && !keep && files.get(r.file) === r.sha) {
+    /* Job number atau tanggal berubah, jadi file lama diganti file dengan nama baru. */
+    files.delete(r.file);
+    ghQueue.push({ repo, file: r.file, sha: r.sha });
+    await ghFlush();
+  }
+  return { file: name, sha: now };
+}
+/* Mencatat tanda sinkron tanpa menyentuh isi report dan tanpa mengubah waktu updated. */
+function setMarks(id, mk) {
+  if (rep && rep.id === id) Object.assign(rep, mk);
+  const m = index.find(x => x.id === id);
+  if (m) Object.assign(m, mk);
+  return queued(async () => {
+    const rec = await store.get('r:' + id);
+    if (rec && typeof rec === 'object') await store.set('r:' + id, Object.assign(rec, mk));
+    await store.set('idx', index);
+  }).catch(() => {});
+}
+async function doSync(pushAll) {
+  const s = { got: 0, sent: 0, gone: 0, kept: 0, conflict: 0, bad: 0, full: 0, part: false };
+  await ghReady();
+  await ghFlush();
+  const repo = gh.repo, { files, complete } = await ghList();
+  s.part = !complete;
+  const mine = m => !!(m.sha && m.file && m.repo === repo);
+  const open = id => !!rep && rep.id === id; /* report yang sedang dibuka tidak pernah diganti dari belakang */
+  const pending = new Set(ghQueue.filter(q => q.repo === repo).map(q => q.file + '|' + q.sha));
+  const clash = new Set();
+  try {
+    /* 1. Ambil file yang baru atau berubah di GitHub. */
+    for (const [name, sha] of files) {
+      let m = index.find(x => mine(x) && x.file === name);
+      if (m && (m.sha === sha || open(m.id))) continue;
+      if (!m && pending.has(name + '|' + sha)) continue;
+      if (m && m.updated !== m.supd) { clash.add(m.id); s.conflict++; continue; }
+      if (ghSkip.get(name) === sha) { s.bad++; continue; } /* sudah pernah diambil dan ternyata bukan file data */
+      let text;
+      try { text = await ghCall('GET', ghPath(name), null, true); }
+      catch (e) { if (e.status === 404) continue; throw e; }
+      let obj = null, st = null;
+      try { obj = JSON.parse(text); if (obj && typeof obj === 'object' && Array.isArray(obj.activities)) st = normalize(obj); } catch (e) { st = null; }
+      if (!st) { ghSkip.set(name, sha); s.bad++; continue; }
+      const fid =typeof obj.id === 'string' && /^[a-z0-9]{6,40}$/i.test(obj.id) ? obj.id : '';
+      if (!m && fid) {
+        /* Report yang sama diberi nama file baru dari perangkat lain: file lamanya sudah tidak ada di GitHub. */
+        const x = index.find(v => v.id === fid);
+        if (x && mine(x) && !files.has(x.file) && x.updated === x.supd) m = x;
+      }
+      const now = Date.now(), upd = +obj.updated || now;
+      const id = m ? m.id : fid && !index.some(v => v.id === fid) ? fid : newId();
+      if (open(id)) continue;
+      const r = { id, created: +obj.created || (m ? m.created : now), updated: upd, pdfAt: +obj.pdfAt || 0, file: name, sha, repo, supd: upd };
+      try { await queued(() => store.set('r:' + id, recOf(r, st))); } catch (e) { s.full++; continue; }
+      const meta = metaOf(r, st), i = index.findIndex(v => v.id === id);
+      if (i < 0) index.push(meta); else index[i] = meta;
+      s.got++;
+    }
+
+    /* 2. Report yang filenya sudah tidak ada di GitHub. Dihapus di sini hanya bila daftar file lengkap dan report itu
+          tidak diubah di perangkat ini. Folder yang mendadak kosong padahal di sini ada beberapa report dianggap
+          kecelakaan (repository dikosongkan atau dibuat ulang): report dipertahankan dan dianggap belum tersimpan. */
+    if (complete) {
+      const lost = index.filter(x => mine(x) && !files.has(x.file)), wiped = !files.size && lost.length > 1;
+      for (const m of lost) {
+        if (open(m.id)) continue;
+        if (!wiped && m.updated === m.supd) {
+          try { await queued(() => store.del('r:' + m.id)); } catch (e) { continue; }
+          index = index.filter(x => x.id !== m.id);
+          s.gone++;
+        } else { await setMarks(m.id, { file: m.file, sha: '', repo: m.repo, supd: 0 }); s.kept++; }
+      }
+    }
+
+    /* 3. Kirim report yang belum ada di GitHub atau sudah berubah di sini. */
+    if (pushAll) {
+      for (const m of index.slice()) {
+        if ((mine(m) && m.updated === m.supd) || clash.has(m.id) || open(m.id)) continue;
+        let rec = null, st = null;
+        try { rec = await store.get('r:' + m.id); st = normalize(rec.state); } catch (e) { st = null; }
+        if (!st) continue;
+        const upd = +rec.updated || m.updated;
+        const r = Object.assign({ id: m.id, created: +rec.created || m.created, updated: upd, pdfAt: +rec.pdfAt || 0 }, marksOf(m));
+        let out;
+        try { out = await ghPush(r, fileText(r, st), fileStem(st), files, false); }
+        catch (e) { if (e.status === 'conflict' || e.status === 409 || e.status === 422) { s.conflict++; continue; } throw e; }
+        await setMarks(m.id, { file: out.file, sha: out.sha, repo, supd: upd });
+        s.sent++;
+      }
+    }
+  } finally {
+    await queued(() => store.set('idx', index)).catch(() => {});
+  }
+  return s;
+}
+function syncText(s) {
+  const p = [];
+  if (s.got) p.push(s.got + ' report diambil dari GitHub.');
+  if (s.sent) p.push(s.sent + ' report dikirim ke GitHub.');
+  if (s.gone) p.push(s.gone + ' report dihapus karena filenya sudah dihapus di GitHub.');
+  if (s.kept && !s.sent) p.push(s.kept + ' report tidak lagi ada filenya di GitHub. Report itu dipertahankan di perangkat ini, tekan Sinkronkan sekarang untuk mengirimnya lagi.');
+  if (s.conflict) p.push(s.conflict + ' report berubah di perangkat ini dan di GitHub sekaligus, jadi dibiarkan. Buka report itu lalu tekan Save Job untuk menimpa isi di GitHub.');
+  if (s.bad) p.push(s.bad + ' file di folder itu bukan file data Visiting Report dan dilewati.');
+  if (s.full) p.push(s.full + ' report tidak bisa diambil karena memori browser penuh.');
+  if (s.part) p.push('Daftar file dari GitHub tidak lengkap, jadi report yang dihapus di GitHub belum ikut dihapus di sini.');
+  return 'Sinkron ' + hhmm(Date.now()) + '. ' + (p.length ? p.join(' ') : 'Tidak ada perubahan.');
+}
+/* pushAll: kirim juga semua report yang belum sama. auto: dijalankan sendiri oleh aplikasi, jadi gagal tanpa internet bukan kesalahan. */
+function ghSync(pushAll, auto) {
+  if (!gh) return Promise.resolve();
+  ghJobs++;
+  renderGh();
+  return ghLocked(async () => {
+    try {
+      if (!gh) return;
+      if (auto && navigator.onLine === false) throw ghFail(0);
+      ghMsg = syncText(await doSync(pushAll)); ghMsgBad = false; ghLast = Date.now();
+    } catch (e) {
+      if (e && e.status === 401) ghAuthBad = true;
+      ghMsgBad = !(auto && e && e.status === 0);
+      ghMsg = !ghMsgBad ? 'Belum bisa menghubungi GitHub. Report di perangkat ini tetap bisa dipakai, sinkron dicoba lagi saat ada internet.'
+        : ghWhy(e) + (e && e.status === 401 ? ' Buat token baru di GitHub, lalu tekan Ganti token.' : '');
+    } finally {
+      ghJobs--;
+      if (document.body.dataset.screen === 'home') {
+        /* Daftar digambar ulang; bila tombol yang sedang difokus ikut terganti, fokus dikembalikan ke tanggal terpilih. */
+        const a = document.activeElement, inList = !!(a && a.closest && a.closest('#calGrid,#dayList,#noDateList'));
+        renderHome();
+        if (inList && !a.isConnected) { const b = $('#calGrid [aria-pressed=true]'); if (b) b.focus({ preventScroll: true }); }
+      } else jobNote();
+    }
+  });
+}
+function renderGh() {
+  const on = !!gh, busy = ghJobs > 0, n = on ? index.filter(unsynced).length : 0;
+  $('#ghText').textContent = !ready ? 'Memeriksa sambungan GitHub...'
+    : !on ? 'Sambungkan ke repository GitHub privat supaya riwayat report sama di HP dan laptop. Tombol Save Job di dalam report menyimpan report itu sebagai file .json ke folder ' + GH_DIR + '.'
+    : 'Tersambung ke ' + gh.repo + ', folder ' + GH_DIR + '.' + (n ? ' ' + n + ' report di perangkat ini belum sama dengan GitHub. Tekan Sinkronkan sekarang untuk mengirimnya.' : '');
+  const note = $('#ghNote'), text = busy ? 'Menyinkronkan dengan GitHub...' : on ? ghMsg : '';
+  if (note.textContent !== text) note.textContent = text;
+  note.className = (ghMsgBad && !busy ? 'err' : 'hint') + ' gh-note';
+  const cb = $('#ghConnect'), sb = $('#ghSyncBtn');
+  cb.hidden = !ready || (on && !ghAuthBad);
+  cb.textContent = on ? 'Ganti token' : 'Sambungkan GitHub';
+  sb.hidden = !on;
+  sb.textContent = busy ? 'Menyinkronkan...' : 'Sinkronkan sekarang';
+  if (busy) sb.setAttribute('aria-disabled', 'true'); else sb.removeAttribute('aria-disabled');
+  $('#ghOff').hidden = !on;
+}
+/* Keterangan di bawah tombol Save Job. Tanpa teks, keterangan disusun dari keadaan report yang sedang dibuka. */
+function jobNote(text, bad) {
+  const el = $('#jobMsg');
+  if (text == null) {
+    bad = false;
+    text = !rep ? '' : !gh ? 'GitHub belum disambungkan. Save Job akan meminta nama repository dan token dulu.'
+      : !onGh(rep) ? 'Report ini belum disimpan ke GitHub.'
+      : rep.dirty || rep.updated !== rep.supd ? 'Ada perubahan yang belum disimpan ke GitHub.'
+      : 'Sudah sama dengan GitHub: ' + rep.file;
+  }
+  if (el.textContent !== text) el.textContent = text;
+  el.className = (bad ? 'err' : 'hint') + ' job-msg';
+}
+let jobBusy = false;
+async function saveJob() {
+  if (jobBusy || !rep || !ready) return;
+  const btn = $('#btnJob'), r = rep, st = state;
+  if (!hasContent(st)) { await tell('Report masih kosong', 'Isi report dulu, lalu tekan Save Job.'); return; }
+  jobBusy = true;
+  try {
+    if (!gh) {
+      if (!await ghDialog()) return;
+      ghSync(false);
+    }
+    if (rep !== r) return;
+    btn.setAttribute('aria-disabled', 'true'); btn.textContent = 'Menyimpan ke GitHub...';
+    if (!r.updated) r.dirty = true; /* report yang belum pernah tersimpan tetap diberi waktu simpan */
+    await save();
+    if (rep === r) jobNote('Menyimpan ke GitHub...');
+    /* Isi file disusun sekarang. Ketikan sesudah ini tidak ikut terkirim dan tetap ditandai belum tersimpan. */
+    const upd = r.updated || Date.now(), text = fileText(Object.assign({}, r, { updated: upd }), st), stem = fileStem(st);
+    let repo = '';
+    const out = await ghLocked(async () => {
+      await ghReady();
+      repo = gh.repo;
+      return ghPush(r, text, stem, (await ghList()).files, true);
+    });
+    if (!out) { if (rep === r) jobNote(); return; }
+    await setMarks(r.id, { file: out.file, sha: out.sha, repo, supd: upd });
+    if (rep && rep.id === r.id) { if (rep.dirty || rep.updated !== upd) jobNote(); else jobNote('Tersimpan di GitHub ' + hhmm(Date.now()) + ': ' + out.file); }
+    else if (document.body.dataset.screen === 'home') renderHome();
+  } catch (e) {
+    if (e && e.status === 401) ghAuthBad = true;
+    if (rep === r) jobNote(ghWhy(e) + (e && e.status === 401 ? ' Buat token baru di GitHub, lalu tekan Ganti token di halaman kalender.' : ''), true);
+  } finally {
+    jobBusy = false;
+    btn.removeAttribute('aria-disabled'); btn.textContent = 'Save Job';
+  }
+}
+/* Dialog sambungan. Hasilnya true bila repository dan token diterima GitHub. */
+let ghDlgDone = null, ghChecking = false;
+function ghDialog() {
+  return new Promise(res => {
+    const d = $('#dlgGh');
+    $('#ghRepo').value = gh ? gh.repo : '';
+    $('#ghToken').value = '';
+    $('#ghErr').textContent = '';
+    $('#ghRepo').removeAttribute('aria-invalid'); $('#ghToken').removeAttribute('aria-invalid');
+    let done = false;
+    ghDlgDone = v => { if (done) return; done = true; ghDlgDone = null; $('#ghToken').value = ''; if (d.open) d.close(); res(v); };
+    d.showModal();
+    if (gh) $('#ghToken').focus();
+  });
+}
+async function ghSubmit(e) {
+  e.preventDefault();
+  const fin = ghDlgDone;
+  if (ghChecking || !fin) return;
+  const er = $('#ghErr'), ok = $('#ghOk'), elRepo = $('#ghRepo'), elTok = $('#ghToken');
+  const fail = (msg, el, mark) => { er.textContent = msg; if (mark !== false) el.setAttribute('aria-invalid', 'true'); el.focus(); };
+  elRepo.removeAttribute('aria-invalid'); elTok.removeAttribute('aria-invalid');
+  const repo = elRepo.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+  const token = elTok.value.replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/.test(repo)) return fail('Isi repository dengan bentuk namaakun/namarepository.', elRepo);
+  if (!token) return fail('Isi token GitHub.', elTok);
+  const host = location.hostname.toLowerCase();
+  if (host.endsWith('.github.io') && repo.toLowerCase() === host.split('.')[0] + '/' + (location.pathname.split('/')[1] || '').toLowerCase())
+    return fail('Itu repository tempat aplikasi ini dipasang dan isinya terbuka untuk umum. Buat repository privat lain khusus untuk data report.', elRepo);
+  ghChecking = true;
+  ok.setAttribute('aria-disabled', 'true'); ok.textContent = 'Memeriksa...'; er.textContent = '';
+  try {
+    const info = await ghCheck({ repo, token });
+    if (ghDlgDone !== fin) return; /* dialog sudah ditutup selagi diperiksa */
+    await ghLocked(async () => {
+      gh = { repo: typeof info.full_name === 'string' && info.full_name ? info.full_name : repo, token, branch: typeof info.default_branch === 'string' && info.default_branch ? info.default_branch : 'main' };
+      ghAuthBad = false; ghMsg = ''; ghMsgBad = false;
+      await store.set('gh', gh).catch(() => {}); /* bila penyimpanan menolak, sambungan berlaku selama halaman terbuka */
+    });
+    fin(true);
+  } catch (err) {
+    /* Kesalahan jaringan bukan salah isian, jadi kolomnya tidak ditandai keliru. */
+    const st = err && err.status;
+    if (ghDlgDone === fin) fail(ghWhy(err, repo), st === 401 || st === 403 ? elTok : elRepo, st === 401 || st === 403 || st === 404 || st === 'public' || st === 'pages');
+  } finally {
+    ghChecking = false;
+    ok.removeAttribute('aria-disabled'); ok.textContent = 'Sambungkan';
+  }
+}
+async function ghDisconnect() {
+  if (!gh) return;
+  if (!await ask('Putuskan sambungan GitHub?', 'Token dihapus dari perangkat ini. Report yang tersimpan di perangkat ini dan file di GitHub tidak ikut dihapus.', 'Putuskan')) return;
+  let gone = true;
+  await ghLocked(async () => {
+    gh = null; ghQueue = []; ghMsg = ''; ghMsgBad = false; ghAuthBad = false; ghLast = 0;
+    try { await store.del('gh'); } catch (e) { try { await store.set('gh', null); } catch (e2) { gone = false; } }
+    await store.del('ghq').catch(() => {});
+  });
+  renderHome();
+  if (!gone) await tell('Token belum terhapus dari perangkat', 'Penyimpanan browser menolak perubahan ini. Hapus data situs ini lewat pengaturan browser, atau cabut token itu di GitHub.');
+  $('#ghConnect').focus();
+}
+async function loadGh() {
+  try {
+    const c = await store.get('gh');
+    if (c && typeof c === 'object' && typeof c.repo === 'string' && c.repo && typeof c.token === 'string' && c.token)
+      gh = { repo: c.repo, token: c.token, branch: typeof c.branch === 'string' && c.branch ? c.branch : 'main' };
+  } catch (e) { gh = null; }
+  try {
+    const q = await store.get('ghq');
+    if (Array.isArray(q)) ghQueue = q.filter(x => x && typeof x.repo === 'string' && typeof x.file === 'string' && typeof x.sha === 'string');
+  } catch (e) { ghQueue = []; }
 }
 
 /* ================= Buat PDF ================= */
@@ -1805,8 +2272,24 @@ function wire() {
     goHome();
   });
 
+  $('#btnJob').addEventListener('click', saveJob);
+  $('#ghConnect').addEventListener('click', async () => {
+    if (!ready || !await ghDialog()) return;
+    renderHome();
+    $('#ghSyncBtn').focus();
+    ghSync(false);
+  });
+  $('#ghSyncBtn').addEventListener('click', () => { if (!ghJobs) ghSync(true); });
+  $('#ghOff').addEventListener('click', ghDisconnect);
+  $('#ghForm').addEventListener('submit', ghSubmit);
+  $('#ghCancel').addEventListener('click', () => { if (ghDlgDone) ghDlgDone(false); else $('#dlgGh').close(); });
+  /* Peristiwa close bisa datang terlambat, sesudah dialog dibuka lagi. Yang dibatalkan hanya dialog yang memang sudah tertutup. */
+  $('#dlgGh').addEventListener('close', () => { if (ghDlgDone && !$('#dlgGh').open) ghDlgDone(false); });
+  for (const id of ['#ghRepo', '#ghToken']) $(id).addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
+  window.addEventListener('online', () => { if (ready && gh) ghSync(false, true); });
+
   $('#btnExport').addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([rep ? fileText(rep, state) : JSON.stringify(state)], { type: 'application/json' }));
     download(url, fileStem(state) + '.json');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   });
@@ -1818,7 +2301,7 @@ function wire() {
     let obj = null;
     try { obj = JSON.parse(await file.text()); } catch (err) { obj = null; }
     if (!obj || typeof obj !== 'object' || !Array.isArray(obj.activities)) {
-      tell('File tidak dikenali', 'File ini bukan file data Visiting Report. Pilih file .json yang dibuat lewat tombol Simpan file data.');
+      tell('File tidak dikenali', 'File ini bukan file data Visiting Report. Pilih file .json buatan aplikasi ini, dari Unduh file .json atau dari folder ' + GH_DIR + '.');
       return;
     }
     if (!await ask('Buka file data ini?', 'Isi report yang sedang terbuka akan diganti dengan isi file ' + file.name + '.', 'Buka')) return;
@@ -1840,7 +2323,11 @@ function wire() {
 
   let rz = null;
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { growAll(); if (prevDirty) renderPreview(); }, 200); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) save(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (saveTimer) save(); return; }
+    /* Aplikasi yang dibiarkan terbuka lalu dibuka lagi: riwayat disamakan lagi dengan GitHub, paling sering dua menit sekali. */
+    if (ready && gh && !ghJobs && document.body.dataset.screen === 'home' && Date.now() - ghLast > 120000) ghSync(false, true);
+  });
 }
 
 async function start() {
@@ -1848,12 +2335,14 @@ async function start() {
   showHome(); /* kalender langsung tampil, tanda report menyusul setelah penyimpanan terbaca */
   await store.init();
   await loadIndex();
+  await loadGh();
   ready = true;
   const none = store.mode === 'none';
   $('#homeNote').hidden = !none;
   $('#storeNote').textContent = none
-    ? 'Browser ini tidak mengizinkan penyimpanan otomatis untuk halaman ini, jadi isian hilang saat halaman ditutup. Pakai Simpan file data sebelum menutup, lalu Buka file data untuk melanjutkan.'
-    : 'Isian tersimpan otomatis di perangkat ini dan muncul di kalender. Pakai Simpan file data bila report perlu dipindah ke perangkat lain atau diarsipkan.';
+    ? 'Browser ini tidak mengizinkan penyimpanan otomatis untuk halaman ini, jadi isian hilang saat halaman ditutup. Pakai Save Job atau Unduh file .json sebelum menutup.'
+    : 'Isian tersimpan otomatis di perangkat ini dan muncul di kalender. Save Job menyimpan report ini sebagai file .json ke folder ' + GH_DIR + ' di GitHub, supaya muncul juga di perangkat lain.';
+  if (gh) ghSync(false, true);
   /* Bila halaman dimuat ulang saat sebuah report terbuka, report itu dibuka lagi. Selain itu selalu mulai dari kalender. */
   const hs = history.state;
   if (hs && hs.screen === 'report' && typeof hs.id === 'string' && index.some(m => m.id === hs.id) && await openReport(hs.id, false)) return;
