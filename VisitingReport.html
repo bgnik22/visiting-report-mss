@@ -165,28 +165,125 @@ dialog::backdrop{background:rgba(20,22,26,.6)}
   .preview,body[data-view=preview] .preview{display:block;position:sticky;top:86px;height:calc(100vh - 106px);overflow:auto;padding:0 6px 20px}
   body[data-view=preview] .form{display:block}
 }
+/* Halaman awal: kalender bulan dan daftar report per tanggal.
+   Pita abu dan garis hitamnya sama dengan tabel pada laporan cetak, supaya kalender dan formulir terbaca satu keluarga. */
+body[data-screen=home]{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=home] .bar-actions,body[data-screen=report] .home{display:none}
+.sheet{background:var(--paper)}
+.sheet>.band:first-child{border-top:0}
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding-top:6px;padding-bottom:6px}
+.cal-head h2{font-size:17px;line-height:1.2}
+.cal-nav{display:flex;gap:6px}
+.btn.ico{width:44px;padding:0}
+.btn.ico svg{display:block;width:18px;height:18px}
+.cal-dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--ink);font-size:12px;font-weight:bold;text-align:center}
+.cal-dow span{padding:5px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
+.cd{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:50px;margin:0;padding:5px 2px;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cd:hover{background:var(--fill)}
+.cd.out{color:var(--muted)}
+.cd-n{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 4px;border-radius:var(--r);font-size:14px}
+/* Hari ini ditandai biru logo; tanggal yang dipilih diberi bingkai hitam seperti kotak yang dicentang di formulir. */
+.cd.today .cd-n{background:var(--blue);color:#fff;font-weight:bold}
+.cd[aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 2px var(--ink)}
+.cd:focus-visible{outline-offset:-3px;z-index:1}
+.cd-marks{display:block;width:100%}
+.cd-dots{display:flex;align-items:center;justify-content:center;gap:3px;min-height:9px}
+.cd-dots b{font-size:12px;line-height:9px;color:var(--blue-d)}
+.cd-chips{display:none}
+/* Kotak kecil: satu kotak satu report. Terisi berarti PDF sudah dibuat, bergaris berarti belum. */
+.sq{display:inline-block;flex:none;width:9px;height:9px;border:1.5px solid var(--blue);background:var(--blue)}
+.sq.draft{background:var(--paper)}
+.cal-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:8px 12px;border-top:1px solid var(--ink)}
+.cal-key .sq,.rep .sq{margin-right:5px;vertical-align:-1px}
+.rlist{list-style:none;margin:0 0 12px;padding:0}
+.rep{display:flex;align-items:center;border:1px solid var(--ink);margin-bottom:-1px}
+.rep-open{flex:1;min-width:0;min-height:44px;margin:0;padding:9px 10px;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rep-open:hover{background:var(--fill)}
+.rep-open:focus-visible{outline-offset:-3px}
+.rep-open b{display:block;color:var(--blue-d);text-decoration:underline;overflow-wrap:anywhere}
+.rep-open span{display:block;margin-top:3px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.rep .link{flex:none;margin:0 4px}
+.day .sec-body{padding-bottom:16px}
+.day .empty{margin-bottom:12px}
+.day .btn.primary{width:100%}
+.home-note{padding:12px}
+@media (min-width:640px){
+  .home{display:grid;gap:16px;width:calc(100% - 24px);max-width:780px;margin:16px auto}
+  .side{display:grid;gap:16px}
+  .sheet{border:1px solid var(--ink)}
+  .cal-key{padding:8px 16px}
+  .cd{align-items:stretch;min-height:96px;padding:4px}
+  .cd-n{align-self:flex-start}
+  .cd-dots{display:none}
+  .cd-chips{display:grid;gap:2px}
+  .chip{display:block;padding:2px 5px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-size:12px;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip.draft{background:var(--paper);color:var(--blue-d)}
+  .more{display:block;font-size:12px;color:var(--muted);text-align:left}
+  .day .btn.primary{width:auto}
+  .home-note{padding:0}
+}
+@media (min-width:1100px){
+  .home{grid-template-columns:minmax(0,1fr) 380px;align-items:start;gap:20px;width:auto;max-width:1280px;margin:0 auto;padding:20px}
+  .side{position:sticky;top:86px}
+  .cd{min-height:104px}
+}
 @media (prefers-reduced-motion:no-preference){
-  .btn,.link,.signbox{transition:background-color .12s}
+  .btn,.link,.signbox,.cd,.rep-open{transition:background-color .12s}
 }
 </style>
 </head>
-<body data-view="form">
+<body data-view="form" data-screen="home">
 
 <header class="bar">
   <div class="brand">
     <span class="logo" id="logo" aria-hidden="true"></span>
     <div>
       <h1>Visiting Report <span class="sr">PT Multi Semesta Solusindo</span></h1>
-      <p class="status" id="status" role="status">Memuat draft...</p>
+      <p class="status" id="status" role="status">Memuat report...</p>
     </div>
   </div>
   <div class="bar-actions">
-    <button type="button" class="btn" id="btnNew">Report baru</button>
+    <button type="button" class="btn" id="btnHome">Kalender</button>
     <button type="button" class="btn primary only-wide" data-act="pdf">Buat PDF</button>
   </div>
 </header>
 
 <noscript><p style="padding:16px">Halaman ini perlu JavaScript. Aktifkan JavaScript di browser, lalu muat ulang.</p></noscript>
+
+<main class="home" id="home">
+  <section class="sheet cal" aria-labelledby="calTitle">
+    <div class="band cal-head">
+      <h2 id="calTitle" aria-live="polite"></h2>
+      <div class="cal-nav">
+        <button type="button" class="btn" id="calToday">Hari ini</button>
+        <button type="button" class="btn ico" id="calPrev" aria-label="Bulan sebelumnya"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M11.5 3 5.5 9l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
+        <button type="button" class="btn ico" id="calNext" aria-label="Bulan berikutnya"><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M6.5 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
+      </div>
+    </div>
+    <div class="cal-dow" aria-hidden="true"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
+    <div class="cal-grid" id="calGrid" role="group" aria-label="Tanggal. Pakai tombol panah untuk pindah tanggal."></div>
+    <p class="hint cal-key" id="calKey" hidden><span><i class="sq" aria-hidden="true"></i>PDF sudah dibuat</span><span><i class="sq draft" aria-hidden="true"></i>Draft, atau diubah lagi setelah PDF</span></p>
+  </section>
+
+  <div class="side">
+    <section class="sheet day" aria-labelledby="dayTitle">
+      <h2 class="band" id="dayTitle"></h2>
+      <div class="sec-body">
+        <ul class="rlist" id="dayList" hidden></ul>
+        <p class="empty" id="dayEmpty">Belum ada report pada tanggal ini.</p>
+        <button type="button" class="btn primary" id="dayNew">Buat report baru</button>
+      </div>
+    </section>
+    <section class="sheet day" id="noDate" aria-labelledby="noDateTitle" hidden>
+      <h2 class="band" id="noDateTitle">Report tanpa tanggal</h2>
+      <div class="sec-body">
+        <ul class="rlist" id="noDateList"></ul>
+      </div>
+    </section>
+    <p class="hint home-note" id="homeNote" hidden>Browser ini tidak mengizinkan penyimpanan untuk halaman ini, jadi report hilang saat halaman ditutup. Sebelum menutup, buka report lalu pakai Simpan file data.</p>
+  </div>
+</main>
 
 <div class="layout">
   <main class="form" id="form" spellcheck="false">
@@ -472,7 +569,13 @@ function fmtDate(iso) {
   const d = new Date(+m[1], +m[2] - 1, +m[3]);
   return HARI[d.getDay()] + ', ' + m[3] + ' ' + BULAN[+m[2] - 1] + ' ' + m[1];
 }
-function fileStem(st) { const m = dateParts(st.date); return 'VisitingReport-' + (m ? m[1].slice(2) + m[2] + m[3] : 'draft'); }
+/* Nama file PDF dan file data: VisitingReport-<Job Number>-<yymmdd>.
+   Karakter yang tidak boleh ada di nama file diganti tanda hubung. Tanpa Job Number, bagian itu dilewati. */
+function fileStem(st) {
+  const m = dateParts(st.date), edge = /^[\s.-]+|[\s.-]+$/g;
+  const job = String(st.jobNumber || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '-').replace(/\s+/g, ' ').replace(edge, '').slice(0, 60).replace(edge, '');
+  return 'VisitingReport-' + (job ? job + '-' : '') + (m ? m[1].slice(2) + m[2] + m[3] : 'draft');
+}
 
 /* ================= Tanda tangan sebagai garis vektor ================= */
 function strokeCmds(p) {
@@ -846,9 +949,10 @@ function buildPDF(pages, photos, title) {
   return out;
 }
 
-/* ================= Penyimpanan draft di perangkat ================= */
+/* ================= Penyimpanan di perangkat ================= */
 const store = (() => {
   let db = null, mode = 'none';
+  const mem = new Map(); /* dipakai bila browser menolak semua penyimpanan: report bertahan selama halaman terbuka */
   const openDb = () => new Promise(res => {
     let done = false;
     const fin = () => { if (!done) { done = true; res(); } };
@@ -872,7 +976,30 @@ const store = (() => {
         catch (e) { res(undefined); }
       });
       if (mode === 'ls') { try { return Promise.resolve(JSON.parse(localStorage.getItem('vr:' + key) || 'null') || undefined); } catch (e) { return Promise.resolve(undefined); } }
-      return Promise.resolve(undefined);
+      return Promise.resolve(mem.get(key));
+    },
+    del(key) {
+      if (mode === 'idb') return new Promise((res, rej) => {
+        try {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').delete(key);
+          tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+        } catch (e) { rej(e); }
+      });
+      if (mode === 'ls') { try { localStorage.removeItem('vr:' + key); return Promise.resolve(); } catch (e) { return Promise.reject(e); } }
+      mem.delete(key);
+      return Promise.resolve();
+    },
+    keys() {
+      if (mode === 'idb') return new Promise((res, rej) => {
+        try { const rq = db.transaction('kv').objectStore('kv').getAllKeys(); rq.onsuccess = () => res(rq.result.map(String)); rq.onerror = () => rej(rq.error); }
+        catch (e) { rej(e); }
+      });
+      if (mode === 'ls') {
+        try { const out = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('vr:')) out.push(k.slice(3)); } return Promise.resolve(out); }
+        catch (e) { return Promise.reject(e); }
+      }
+      return Promise.resolve(Array.from(mem.keys()));
     },
     set(key, val) {
       if (mode === 'idb') return new Promise((res, rej) => {
@@ -883,7 +1010,8 @@ const store = (() => {
         } catch (e) { rej(e); }
       });
       if (mode === 'ls') { try { localStorage.setItem('vr:' + key, JSON.stringify(val)); return Promise.resolve(); } catch (e) { return Promise.reject(e); } }
-      return Promise.reject(new Error('no-storage'));
+      mem.set(key, val);
+      return Promise.resolve();
     }
   };
 })();
@@ -929,6 +1057,85 @@ function normalize(d) {
 }
 let state = blankState();
 
+/* ================= Riwayat report ================= */
+/* Setiap report disimpan sendiri di kunci 'r:<id>'. 'idx' berisi ringkasan tiap report untuk kalender,
+   supaya kalender tidak perlu memuat foto dan tanda tangan semua report. */
+let index = [];
+let rep = null;     /* report yang sedang dibuka: { id, created, updated, pdfAt, saved, dirty }. Isinya ada di state. */
+let lastEng = null; /* engineer dari report terakhir, dipakai lagi di report baru */
+let ready = false;
+function newId() {
+  try { const a = new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { return Date.now().toString(36) + uid() + uid(); }
+}
+function cleanMeta(m) {
+  if (!m || typeof m !== 'object' || typeof m.id !== 'string' || !/^[a-z0-9]{6,40}$/i.test(m.id)) return null;
+  const s = v => typeof v === 'string' ? v : '';
+  const t = v => /^\d{2}:\d{2}$/.test(v) ? v : '';
+  return {
+    id: m.id, date: dateParts(m.date) ? m.date : '', customer: s(m.customer), location: s(m.location), jobNumber: s(m.jobNumber),
+    timeIn: t(m.timeIn), timeOut: t(m.timeOut), created: +m.created || 0, updated: +m.updated || 0, pdfAt: +m.pdfAt || 0
+  };
+}
+const metaOf = (r, st) => cleanMeta({
+  id: r.id, date: st.date, customer: st.customer.trim(), location: st.location.trim(), jobNumber: st.jobNumber.trim(),
+  timeIn: st.timeIn, timeOut: st.timeOut, created: r.created, updated: r.updated, pdfAt: r.pdfAt
+});
+const engOf = st => st.engineers.map(e => ({ name: e.name, title: e.title, sign: e.sign }));
+const engFilled = list => list.some(e => e.name.trim() || e.title.trim() || e.sign);
+function hasContent(st) {
+  return !!(st.customer.trim() || st.location.trim() || st.job.trim() || st.jobNumber.trim() || st.notes.trim() || st.timeIn || st.timeOut ||
+    st.activities.some(a => a.activity.trim() || a.result.trim()) || st.customers.some(p => p.name.trim() || p.title.trim() || p.sign) || st.docs.length);
+}
+async function loadIndex() {
+  let raw;
+  try { raw = await store.get('idx'); } catch (e) { raw = null; }
+  index = Array.isArray(raw) ? raw.map(cleanMeta).filter(Boolean) : [];
+  let fix = false;
+
+  /* Cocokkan ringkasan dengan report yang benar-benar tersimpan, kalau-kalau salah satunya gagal ditulis. */
+  let ids = null;
+  try { ids = new Set((await store.keys()).filter(k => k.startsWith('r:')).map(k => k.slice(2))); } catch (e) { ids = null; }
+  if (ids) {
+    const n = index.length;
+    index = index.filter(m => ids.has(m.id));
+    if (index.length !== n) fix = true;
+    const have = new Set(index.map(m => m.id));
+    for (const id of ids) {
+      if (have.has(id)) continue;
+      try {
+        const rec = await store.get('r:' + id);
+        const m = metaOf({ id, created: +rec.created || 0, updated: +rec.updated || 0, pdfAt: +rec.pdfAt || 0 }, normalize(rec.state));
+        if (m) { index.push(m); fix = true; }
+      } catch (e) { /* report yang tidak terbaca dilewati */ }
+    }
+  }
+
+  /* Versi sebelumnya hanya punya satu draft. Draft itu dipindah menjadi report pertama di riwayat. */
+  let draft;
+  try { draft = await store.get('draft'); } catch (e) { draft = undefined; }
+  if (draft && typeof draft === 'object') {
+    try {
+      const st = normalize(draft);
+      if (engFilled(engOf(st))) { lastEng = engOf(st); await store.set('eng', lastEng); }
+      if (hasContent(st)) {
+        const now = Date.now(), r = { id: newId(), created: now, updated: now, pdfAt: 0 };
+        await store.set('r:' + r.id, { id: r.id, created: now, updated: now, pdfAt: 0, state: st });
+        index.push(metaOf(r, st)); fix = true;
+      }
+      await store.del('draft');
+    } catch (e) { /* draft lama dibiarkan, dicoba lagi saat halaman dibuka berikutnya */ }
+  }
+  if (fix) { try { await store.set('idx', index); } catch (e) { /* ringkasan disusun ulang saat dibuka berikutnya */ } }
+
+  if (!lastEng) {
+    try {
+      const e = await store.get('eng');
+      if (Array.isArray(e)) { const st = normalize({ engineers: e }); if (engFilled(st.engineers)) lastEng = engOf(st); }
+    } catch (e) { lastEng = null; }
+  }
+}
+
 /* ================= Bantuan DOM ================= */
 const $ = (sel, root) => (root || document).querySelector(sel);
 function h(tag, attrs, ...kids) {
@@ -959,7 +1166,15 @@ function ask(title, text, ok, cancel) {
     $('#askCancel').textContent = cancel || 'Batal';
     $('#askCancel').hidden = cancel === null;
     d.returnValue = '';
-    d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true });
+    /* Jawaban diambil langsung saat tombol ditekan. Peristiwa close tetap dipakai untuk Escape dan
+       tombol kembali, tetapi sebagian browser menundanya sampai layar digambar ulang. */
+    const f = $('form', d);
+    let done = false;
+    const fin = v => { if (done) return; done = true; d.removeEventListener('close', onClose); f.removeEventListener('submit', onSubmit); res(v); };
+    const onClose = () => { if (!d.open) fin(d.returnValue === 'ok'); };
+    const onSubmit = e => { if (e.submitter) fin(e.submitter.value === 'ok'); };
+    d.addEventListener('close', onClose);
+    f.addEventListener('submit', onSubmit);
     d.showModal();
   });
 }
@@ -967,25 +1182,44 @@ const tell = (title, text) => ask(title, text, 'Tutup', null);
 
 /* ================= Simpan otomatis ================= */
 let saveTimer = null;
+let saving = Promise.resolve(); /* antrean simpan, supaya dua penyimpanan tidak saling mendahului */
+const hhmm = t => { const d = new Date(t); return pad2(d.getHours()) + '.' + pad2(d.getMinutes()); };
 function changed() {
+  if (rep) rep.dirty = true;
   if (store.mode !== 'none') setStatus('Menyimpan...');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 500);
   schedulePreview();
 }
-async function save() {
+/* pdfMade === true dipakai saat PDF baru saja diunduh atau dibagikan, untuk mencatat waktunya. */
+function save(pdfMade) {
   clearTimeout(saveTimer); saveTimer = null;
-  if (store.mode === 'none') { setStatus('Simpan otomatis tidak aktif'); return; }
-  const stamp = () => { const d = new Date(); return pad2(d.getHours()) + '.' + pad2(d.getMinutes()); };
-  try {
-    await store.set('draft', state);
-    setStatus('Tersimpan otomatis ' + stamp());
-  } catch (e) {
+  const r = rep, st = state;
+  if (!r) return saving;
+  saving = saving.then(() => writeReport(r, st, pdfMade === true)).catch(() => {});
+  return saving;
+}
+async function writeReport(r, st, pdfMade) {
+  if (!r.dirty && !pdfMade) return;
+  const now = Date.now();
+  r.updated = now;
+  if (pdfMade) r.pdfAt = now;
+  r.dirty = false;
+  const rec = { id: r.id, created: r.created, updated: r.updated, pdfAt: r.pdfAt, state: st };
+  let note = '';
+  try { await store.set('r:' + r.id, rec); }
+  catch (e) {
     try {
-      await store.set('draft', Object.assign({}, state, { docs: state.docs.map(x => Object.assign({}, x, { photos: [] })) }));
-      setStatus('Tersimpan tanpa foto, memori browser penuh');
-    } catch (e2) { setStatus('Simpan otomatis gagal'); }
+      await store.set('r:' + r.id, Object.assign({}, rec, { state: Object.assign({}, st, { docs: st.docs.map(x => Object.assign({}, x, { photos: [] })) }) }));
+      note = 'Tersimpan tanpa foto, memori browser penuh';
+    } catch (e2) { r.dirty = true; if (rep === r) setStatus('Simpan otomatis gagal'); return; }
   }
+  r.saved = true;
+  const m = metaOf(r, st), i = index.findIndex(x => x.id === r.id);
+  if (i < 0) index.push(m); else index[i] = m;
+  try { await store.set('idx', index); } catch (e) { /* ringkasan disusun ulang dari report saat halaman dibuka berikutnya */ }
+  if (engFilled(engOf(st))) { lastEng = engOf(st); store.set('eng', lastEng).catch(() => {}); }
+  if (rep === r) setStatus(store.mode === 'none' ? 'Simpan otomatis tidak aktif' : note || 'Tersimpan otomatis ' + hhmm(now));
 }
 
 /* ================= Tampilan daftar ================= */
@@ -1222,6 +1456,163 @@ function setView(v) {
   else { growAll(); window.scrollTo(0, formScroll); }
 }
 
+/* ================= Halaman awal: kalender ================= */
+let calY = 0, calM = 0, sel = todayISO();
+const isoOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+function dateOf(iso) { const m = dateParts(iso); return new Date(+m[1], +m[2] - 1, +m[3]); }
+function shiftDay(iso, n) { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+function shiftMonth(iso, n) {
+  const d = dateOf(iso), day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return isoOf(d);
+}
+const stampOf = t => { const d = new Date(t); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + hhmm(t); };
+/* Selesai berarti PDF sudah diunduh atau dibagikan dan isinya belum diubah lagi sesudah itu. */
+const isDone = m => m.pdfAt > 0 && m.updated <= m.pdfAt;
+const byTime = (a, b) => (a.timeIn || '99').localeCompare(b.timeIn || '99') || a.created - b.created;
+const homeStatus = () => !ready ? 'Memuat report...' : store.mode === 'none' ? 'Simpan otomatis tidak aktif'
+  : index.length ? index.length + ' report tersimpan di perangkat ini' : 'Belum ada report tersimpan';
+
+function renderCal() {
+  const lead = new Date(calY, calM, 1).getDay(), days = new Date(calY, calM + 1, 0).getDate();
+  const rows = Math.ceil((lead + days) / 7), today = todayISO();
+  const by = new Map();
+  for (const m of index) if (m.date) { if (!by.has(m.date)) by.set(m.date, []); by.get(m.date).push(m); }
+  $('#calTitle').textContent = BULAN[calM] + ' ' + calY;
+  const cells = [];
+  for (let i = 0; i < rows * 7; i++) {
+    const iso = isoOf(new Date(calY, calM, 1 - lead + i)), p = dateParts(iso), list = (by.get(iso) || []).sort(byTime);
+    const dots = h('span', { class: 'cd-dots' },
+      list.slice(0, 3).map(m => h('i', { class: isDone(m) ? 'sq' : 'sq draft' })), list.length > 3 ? h('b', { text: '+' }) : null);
+    const chips = h('span', { class: 'cd-chips' },
+      list.slice(0, 2).map(m => h('span', { class: isDone(m) ? 'chip' : 'chip draft', text: m.customer || 'Belum ada nama' })),
+      list.length > 2 ? h('span', { class: 'more', text: '+' + (list.length - 2) + ' lagi' }) : null);
+    cells.push(h('button', {
+      type: 'button', class: 'cd' + (+p[2] - 1 !== calM ? ' out' : '') + (iso === today ? ' today' : ''), 'data-d': iso,
+      'aria-current': iso === today ? 'date' : null,
+      'aria-label': fmtDate(iso) + (iso === today ? ', hari ini' : '') + ', ' + (list.length ? list.length + ' report' : 'belum ada report')
+    }, h('span', { class: 'cd-n', text: String(+p[3]) }), list.length ? h('span', { class: 'cd-marks', 'aria-hidden': 'true' }, dots, chips) : null));
+  }
+  $('#calGrid').replaceChildren(...cells);
+  $('#calKey').hidden = !index.length;
+  markSel();
+}
+/* Hanya satu tanggal yang ikut urutan Tab; pindah antartanggal memakai tombol panah. */
+function markSel() {
+  const all = Array.from(document.querySelectorAll('#calGrid .cd'));
+  const tab = all.find(b => b.dataset.d === sel) || all.find(b => b.classList.contains('today')) || all.find(b => !b.classList.contains('out'));
+  all.forEach(b => { b.setAttribute('aria-pressed', b.dataset.d === sel ? 'true' : 'false'); b.tabIndex = b === tab ? 0 : -1; });
+}
+function repRow(m) {
+  const name = m.customer || 'Customer belum diisi', dot = v => v.replace(':', '.');
+  const time = m.timeIn && m.timeOut ? dot(m.timeIn) + ' - ' + dot(m.timeOut) : m.timeIn ? 'Time In ' + dot(m.timeIn) : '';
+  const det = [m.jobNumber && 'Job ' + m.jobNumber, m.location, time].filter(Boolean).join(', ');
+  const st = !m.pdfAt ? 'Draft, PDF belum dibuat' : isDone(m) ? 'PDF dibuat ' + stampOf(m.pdfAt) : 'Diubah lagi setelah PDF ' + stampOf(m.pdfAt);
+  return h('li', { class: 'rep' },
+    h('button', { type: 'button', class: 'rep-open', onclick: () => openReport(m.id, true) },
+      h('b', { text: name }), det ? h('span', { text: det }) : null,
+      h('span', null, h('i', { class: isDone(m) ? 'sq' : 'sq draft', 'aria-hidden': 'true' }), st)),
+    h('button', { type: 'button', class: 'link del', 'aria-label': 'Hapus report ' + name, onclick: () => removeReport(m) }, 'Hapus'));
+}
+function renderDay() {
+  const list = index.filter(m => m.date === sel).sort(byTime), none = index.filter(m => !m.date).sort((a, b) => b.updated - a.updated);
+  $('#dayTitle').textContent = fmtDate(sel);
+  $('#dayList').replaceChildren(...list.map(repRow));
+  $('#dayList').hidden = !list.length;
+  $('#dayEmpty').hidden = !!list.length;
+  $('#noDateList').replaceChildren(...none.map(repRow));
+  $('#noDate').hidden = !none.length;
+}
+function renderHome() { renderCal(); renderDay(); setStatus(homeStatus()); }
+function selectDate(iso, focus) {
+  sel = iso;
+  const p = dateParts(iso);
+  if (+p[1] !== calY || +p[2] - 1 !== calM) { calY = +p[1]; calM = +p[2] - 1; renderCal(); } else markSel();
+  renderDay();
+  if (focus) { const b = $('#calGrid [data-d="' + iso + '"]'); if (b) b.focus(); }
+}
+function stepMonth(n) {
+  calM += n;
+  if (calM < 0) { calM = 11; calY--; } else if (calM > 11) { calM = 0; calY++; }
+  renderCal();
+}
+
+/* ================= Pindah antara kalender dan report ================= */
+function showHome() {
+  rep = null; state = blankState(); imgCache.clear();
+  document.body.dataset.screen = 'home';
+  const p = dateParts(sel);
+  calY = +p[1]; calM = +p[2] - 1;
+  renderHome();
+  window.scrollTo(0, 0);
+}
+function showEditor() {
+  document.body.dataset.screen = 'report';
+  document.body.dataset.view = 'form';
+  $('#btnView').textContent = 'Pratinjau';
+  formScroll = 0;
+  renderAll();
+  window.scrollTo(0, 0);
+  $('#pages').replaceChildren();
+  $('#pageInfo').textContent = '';
+  prevDirty = true; renderPreview();
+  setStatus(rep.saved ? 'Tersimpan di perangkat ini' : 'Report baru, belum ada isian');
+  $('#btnHome').focus({ preventScroll: true });
+}
+/* Tombol kembali di HP ikut berlaku: dari report kembali ke kalender, bukan keluar dari aplikasi. */
+function pushReport(id) { try { history.pushState({ screen: 'report', id }, ''); } catch (e) { /* tanpa riwayat browser, tombol Kalender tetap berfungsi */ } }
+let opening = false;
+async function openReport(id, push) {
+  if (opening) return false;
+  opening = true;
+  try {
+    let rec, st = null;
+    try { rec = await store.get('r:' + id); } catch (e) { rec = null; }
+    if (rec && typeof rec === 'object' && rec.state && typeof rec.state === 'object') { try { st = normalize(rec.state); } catch (e) { st = null; } }
+    if (!st) {
+      await tell('Report tidak bisa dibuka', 'Data report ini tidak terbaca di perangkat ini. Hapus dari daftar bila tidak diperlukan lagi.');
+      return false;
+    }
+    await saving;
+    state = st;
+    rep = { id, created: +rec.created || Date.now(), updated: +rec.updated || 0, pdfAt: +rec.pdfAt || 0, saved: true, dirty: false };
+    imgCache.clear();
+    showEditor();
+    if (push) pushReport(id);
+    return true;
+  } finally { opening = false; }
+}
+function newReport(iso) {
+  state = blankState(lastEng ? { engineers: lastEng } : null);
+  state.date = iso;
+  rep = { id: newId(), created: Date.now(), updated: 0, pdfAt: 0, saved: false, dirty: false };
+  imgCache.clear();
+  showEditor();
+  pushReport(rep.id);
+}
+async function goHome() {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  const r = rep, st = state;
+  if (r) {
+    if (saveTimer || r.dirty) await save(); else await saving;
+    if (r.saved && dateParts(st.date)) sel = st.date;
+  }
+  showHome();
+  const b = $('#calGrid [aria-pressed=true]');
+  if (b) b.focus({ preventScroll: true });
+}
+async function removeReport(m) {
+  const when = m.date ? ' tanggal ' + fmtDate(m.date) : '';
+  if (!await ask('Hapus report ini?', 'Report ' + (m.customer || 'tanpa nama customer') + when + ' akan dihapus dari perangkat ini dan tidak bisa dikembalikan.', 'Hapus')) return;
+  try { await store.del('r:' + m.id); }
+  catch (e) { await tell('Report gagal dihapus', 'Penyimpanan browser menolak perubahan ini. Coba hapus sekali lagi.'); return; }
+  index = index.filter(x => x.id !== m.id);
+  try { await store.set('idx', index); } catch (e) { /* ringkasan disusun ulang saat halaman dibuka berikutnya */ }
+  renderHome();
+  $('#dayNew').focus();
+}
+
 /* ================= Buat PDF ================= */
 function validate() {
   let first = null;
@@ -1298,13 +1689,35 @@ function wire() {
   document.querySelectorAll('[data-act=pdf]').forEach(b => b.addEventListener('click', makePdf));
   $('#btnView').addEventListener('click', () => setView(document.body.dataset.view === 'preview' ? 'form' : 'preview'));
 
-  $('#btnNew').addEventListener('click', async () => {
-    if (!await ask('Mulai report baru?', 'Isi report yang sedang terbuka akan dikosongkan. Nama, jabatan, dan tanda tangan engineer tetap dipakai untuk report berikutnya.', 'Kosongkan')) return;
-    state = blankState(state);
-    imgCache.clear();
-    setView('form');
-    renderAll(); changed();
-    window.scrollTo(0, 0);
+  /* Kalender */
+  const grid = $('#calGrid');
+  grid.addEventListener('click', e => { const b = e.target.closest('.cd'); if (b) selectDate(b.dataset.d, true); });
+  grid.addEventListener('keydown', e => {
+    const b = e.target.closest('.cd');
+    if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    const d = b.dataset.d, step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    let to = null;
+    if (step) to = shiftDay(d, step);
+    else if (e.key === 'PageUp') to = shiftMonth(d, -1);
+    else if (e.key === 'PageDown') to = shiftMonth(d, 1);
+    else if (e.key === 'Home') to = shiftDay(d, -dateOf(d).getDay());
+    else if (e.key === 'End') to = shiftDay(d, 6 - dateOf(d).getDay());
+    else if (e.key === 'Enter') { e.preventDefault(); selectDate(d, false); ($('#dayList .rep-open') || $('#dayNew')).focus(); return; }
+    if (to) { e.preventDefault(); selectDate(to, true); }
+  });
+  $('#calPrev').addEventListener('click', () => stepMonth(-1));
+  $('#calNext').addEventListener('click', () => stepMonth(1));
+  $('#calToday').addEventListener('click', () => selectDate(todayISO(), false));
+  $('#dayNew').addEventListener('click', () => newReport(sel));
+  $('#btnHome').addEventListener('click', () => { if (history.state && history.state.screen === 'report') history.back(); else goHome(); });
+  window.addEventListener('popstate', async e => {
+    const s = e.state;
+    if (s && s.screen === 'report' && typeof s.id === 'string') {
+      if (rep && rep.id === s.id) return;
+      if (index.some(m => m.id === s.id) && await openReport(s.id, false)) return;
+      try { history.replaceState({ screen: 'home' }, ''); } catch (err) { /* riwayat browser tidak tersedia */ }
+    }
+    goHome();
   });
 
   $('#btnExport').addEventListener('click', () => {
@@ -1333,9 +1746,10 @@ function wire() {
   $('#pdfSave').addEventListener('click', () => {
     download(pdfUrl, pdfName);
     $('#pdfMsg').textContent = 'Unduhan dimulai. Cek folder Download di perangkat ini.';
+    save(true);
   });
   $('#pdfShare').addEventListener('click', async () => {
-    try { await navigator.share({ files: [pdfFile], title: pdfName }); $('#pdfMsg').textContent = 'PDF sudah diteruskan ke aplikasi yang dipilih.'; }
+    try { await navigator.share({ files: [pdfFile], title: pdfName }); $('#pdfMsg').textContent = 'PDF sudah diteruskan ke aplikasi yang dipilih.'; save(true); }
     catch (e) { if (!e || e.name !== 'AbortError') $('#pdfMsg').textContent = 'Bagikan tidak berhasil. Pakai tombol Unduh PDF.'; }
   });
 
@@ -1346,20 +1760,20 @@ function wire() {
 
 async function start() {
   wire();
-  renderAll();
+  showHome(); /* kalender langsung tampil, tanda report menyusul setelah penyimpanan terbaca */
   await store.init();
-  let draft;
-  try { draft = await store.get('draft'); } catch (e) { draft = undefined; }
-  if (draft && typeof draft === 'object') { try { state = normalize(draft); } catch (e) { state = blankState(); } }
-  renderAll();
-  if (store.mode === 'none') {
-    setStatus('Simpan otomatis tidak aktif');
-    $('#storeNote').textContent = 'Browser ini tidak mengizinkan penyimpanan otomatis untuk halaman ini, jadi isian hilang saat halaman ditutup. Pakai Simpan file data sebelum menutup, lalu Buka file data untuk melanjutkan.';
-  } else {
-    setStatus(draft ? 'Draft terakhir dibuka' : 'Siap diisi');
-    $('#storeNote').textContent = 'Isian tersimpan otomatis di perangkat ini. Pakai Simpan file data bila report perlu dipindah ke perangkat lain atau diarsipkan supaya bisa diubah lagi.';
-  }
-  renderPreview();
+  await loadIndex();
+  ready = true;
+  const none = store.mode === 'none';
+  $('#homeNote').hidden = !none;
+  $('#storeNote').textContent = none
+    ? 'Browser ini tidak mengizinkan penyimpanan otomatis untuk halaman ini, jadi isian hilang saat halaman ditutup. Pakai Simpan file data sebelum menutup, lalu Buka file data untuk melanjutkan.'
+    : 'Isian tersimpan otomatis di perangkat ini dan muncul di kalender. Pakai Simpan file data bila report perlu dipindah ke perangkat lain atau diarsipkan.';
+  /* Bila halaman dimuat ulang saat sebuah report terbuka, report itu dibuka lagi. Selain itu selalu mulai dari kalender. */
+  const hs = history.state;
+  if (hs && hs.screen === 'report' && typeof hs.id === 'string' && index.some(m => m.id === hs.id) && await openReport(hs.id, false)) return;
+  try { history.replaceState({ screen: 'home' }, ''); } catch (e) { /* riwayat browser tidak tersedia, tombol Kalender tetap berfungsi */ }
+  showHome();
 }
 /* Mode offline hanya aktif bila halaman dibuka dari alamat web (https) atau localhost.
    Dibuka sebagai file biasa, bagian ini dilewati dan halaman berjalan seperti semula. */
