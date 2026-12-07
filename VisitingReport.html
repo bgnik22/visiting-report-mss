@@ -126,7 +126,7 @@ body[data-view=preview] .preview{display:block}
 dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:2px solid var(--ink);border-radius:var(--r);background:var(--paper);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(20,22,26,.6)}
 .dlg-head{padding:11px 14px;background:var(--band);border-bottom:1px solid var(--ink);font-size:15px}
-.dlg-body{padding:14px}
+.dlg-body{padding:14px;overflow-wrap:anywhere}
 .dlg-body p+p,.dlg-body ul{margin-top:8px}
 .dlg-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:0 14px 14px}
 .dlg-foot .grow{flex:1}
@@ -206,7 +206,8 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
 .rep .link{flex:none;margin:0 4px}
 .day .sec-body{padding-bottom:16px}
 .day .empty{margin-bottom:12px}
-.day .btn.primary{width:100%}
+.day .btn{width:100%}
+.imp-text{margin:0 0 12px;font-size:14px}
 .home-note{padding:12px}
 @media (min-width:640px){
   .home{display:grid;gap:16px;width:calc(100% - 24px);max-width:780px;margin:16px auto}
@@ -220,7 +221,7 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
   .chip{display:block;padding:2px 5px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-size:12px;line-height:1.25;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chip.draft{background:var(--paper);color:var(--blue-d)}
   .more{display:block;font-size:12px;color:var(--muted);text-align:left}
-  .day .btn.primary{width:auto}
+  .day .btn{width:auto}
   .home-note{padding:0}
 }
 @media (min-width:1100px){
@@ -279,6 +280,14 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
       <h2 class="band" id="noDateTitle">Report tanpa tanggal</h2>
       <div class="sec-body">
         <ul class="rlist" id="noDateList"></ul>
+      </div>
+    </section>
+    <section class="sheet day" aria-labelledby="impTitle">
+      <h2 class="band" id="impTitle">File data</h2>
+      <div class="sec-body">
+        <p class="imp-text">Masukkan report dari file .json yang dibuat lewat tombol Simpan file data, misalnya dari perangkat lain. Beberapa file boleh dipilih sekaligus. Tiap report masuk ke tanggal yang tertulis di filenya.</p>
+        <button type="button" class="btn" id="homeImport">Masukkan file data</button>
+        <input type="file" id="homeImportFile" accept="application/json,.json" multiple hidden>
       </div>
     </section>
     <p class="hint home-note" id="homeNote" hidden>Browser ini tidak mengizinkan penyimpanan untuk halaman ini, jadi report hilang saat halaman ditutup. Sebelum menutup, buka report lalu pakai Simpan file data.</p>
@@ -1613,6 +1622,80 @@ async function removeReport(m) {
   $('#dayNew').focus();
 }
 
+/* ================= Masukkan file data dari halaman kalender ================= */
+/* Tiap file menjadi satu report baru pada tanggal yang tertulis di filenya. Engineer terakhir tidak diubah,
+   karena file lama bukan patokan untuk report berikutnya. */
+let importing = false;
+async function importFiles(files) {
+  if (importing || !files.length) return;
+  importing = true;
+  const btn = $('#homeImport'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Membaca file...';
+  let toCal = false;
+  try {
+    while (!ready) await new Promise(r => setTimeout(r, 100));
+    const good = [], bad = [];
+    for (const f of files) {
+      let st = null;
+      try {
+        const obj = JSON.parse(await f.text());
+        if (obj && typeof obj === 'object' && Array.isArray(obj.activities)) st = normalize(obj);
+      } catch (e) { st = null; }
+      if (st && (hasContent(st) || engFilled(engOf(st)))) good.push({ name: f.name, st }); else bad.push(f.name);
+    }
+
+    /* Report dianggap sama bila tanggal, customer, job number, dan jamnya sama. */
+    const keyOf = m => [m.date, m.customer.trim().toLowerCase(), m.jobNumber.trim().toLowerCase(), m.timeIn, m.timeOut].join('|');
+    const seen = new Set(index.map(keyOf));
+    for (const g of good) { const k = keyOf(g.st); g.dup = seen.has(k); seen.add(k); }
+    const names = list => list.slice(0, 4).join(', ') + (list.length > 4 ? ', dan ' + (list.length - 4) + ' file lain' : '');
+    const dup = good.filter(g => g.dup).map(g => g.name);
+    let skipped = [];
+    if (dup.length && !await ask('Report yang sama sudah ada',
+      dup.length + ' file berisi report dengan tanggal, customer, job number, dan jam yang sama dengan report lain: ' + names(dup) + '. Masukkan juga sebagai report baru?',
+      'Masukkan juga', 'Lewati file itu')) skipped = dup;
+
+    btn.textContent = 'Menyimpan...';
+    await saving;
+    const done = [], noPhoto = [], failed = [];
+    for (const g of good) {
+      if (g.dup && skipped.length) continue;
+      const now = Date.now(), r = { id: newId(), created: now, updated: now, pdfAt: 0 };
+      const rec = { id: r.id, created: now, updated: now, pdfAt: 0, state: g.st };
+      try { await store.set('r:' + r.id, rec); }
+      catch (e) {
+        try {
+          await store.set('r:' + r.id, Object.assign({}, rec, { state: Object.assign({}, g.st, { docs: g.st.docs.map(x => Object.assign({}, x, { photos: [] })) }) }));
+          noPhoto.push(g.name);
+        } catch (e2) { failed.push(g.name); continue; }
+      }
+      index.push(metaOf(r, g.st));
+      done.push(g.st.date);
+    }
+    if (done.length) { try { await store.set('idx', index); } catch (e) { /* ringkasan disusun ulang saat halaman dibuka berikutnya */ } }
+
+    const dated = done.filter(Boolean).sort(), undated = done.length - dated.length;
+    if (dated.length) { sel = dated[0]; const p = dateParts(sel); calY = +p[1]; calM = +p[2] - 1; }
+    renderHome();
+    const parts = [];
+    if (dated.length === 1) parts.push('Report masuk ke tanggal ' + fmtDate(dated[0]) + '.');
+    else if (dated.length) parts.push('Tanggal paling awal ' + fmtDate(dated[0]) + '. Kalender dibuka di tanggal itu.');
+    if (undated) parts.push(undated + ' report tidak bertanggal, lihat daftar Report tanpa tanggal.');
+    if (noPhoto.length) parts.push('Tersimpan tanpa foto karena memori browser penuh: ' + names(noPhoto) + '.');
+    if (skipped.length) parts.push('Dilewati karena sudah ada: ' + names(skipped) + '.');
+    if (bad.length) parts.push('Bukan file data Visiting Report, atau isinya kosong: ' + names(bad) + '.');
+    if (failed.length) parts.push('Gagal disimpan karena memori browser penuh: ' + names(failed) + '.');
+    await tell(done.length ? done.length + ' report dimasukkan' : 'Tidak ada report yang dimasukkan', parts.join(' '));
+    toCal = dated.length > 0;
+  } finally {
+    importing = false;
+    btn.disabled = false; btn.textContent = label;
+  }
+  /* Tombol sempat nonaktif, jadi fokus dikembalikan dengan sengaja: ke tanggal report bila ada, kalau tidak ke tombolnya. */
+  const cell = toCal ? $('#calGrid [aria-pressed=true]') : null;
+  if (cell) { window.scrollTo(0, 0); cell.focus({ preventScroll: true }); } else btn.focus();
+}
+
 /* ================= Buat PDF ================= */
 function validate() {
   let first = null;
@@ -1709,6 +1792,8 @@ function wire() {
   $('#calNext').addEventListener('click', () => stepMonth(1));
   $('#calToday').addEventListener('click', () => selectDate(todayISO(), false));
   $('#dayNew').addEventListener('click', () => newReport(sel));
+  $('#homeImport').addEventListener('click', () => $('#homeImportFile').click());
+  $('#homeImportFile').addEventListener('change', e => { const files = Array.from(e.target.files); e.target.value = ''; importFiles(files); });
   $('#btnHome').addEventListener('click', () => { if (history.state && history.state.screen === 'report') history.back(); else goHome(); });
   window.addEventListener('popstate', async e => {
     const s = e.state;
