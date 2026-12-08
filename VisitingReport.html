@@ -26,7 +26,11 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+/* scroll-padding: isian yang mendapat fokus tidak berhenti di balik tombol bawah yang menempel di layar. */
+html{-webkit-text-size-adjust:100%;scroll-padding:12px 0 calc(84px + env(safe-area-inset-bottom))}
+html:has(body[data-screen=home]){scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+/* Ketuk dua kali pada tombol tidak memperbesar halaman di HP. */
+button,input,textarea,label{touch-action:manipulation}
 body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.4 Arial,Helvetica,"Liberation Sans",sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 h1,h2,h3,p,figure,ul{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -43,16 +47,22 @@ h1,h2,h3,p,figure,ul{margin:0}
 .only-wide{display:none!important}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--paper);color:var(--ink);font:bold 15px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.btn:hover{background:var(--fill)}
 .btn:active{background:var(--line)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
 .btn.primary:active{background:#1e3766;border-color:#1e3766}
 .btn[disabled],.btn[aria-disabled=true]{opacity:.55;cursor:default}
 .link{min-height:44px;padding:0 10px;border:0;border-radius:var(--r);background:none;color:var(--blue-d);font:bold 14px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif;text-decoration:underline;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .link.del{color:var(--red-d)}
-.link:hover,.link:active{background:var(--fill)}
+.link:active{background:var(--line)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* Warna saat disorot hanya untuk perangkat ber-mouse. Di layar sentuh warna itu menempel setelah tombol diketuk. */
+@media (hover:hover){
+  .btn:hover,.link:hover,.cd:hover,.rep-open:hover{background:var(--fill)}
+  .btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+  .signbox:hover{background:#e9ebee}
+  .btn:active,.link:active{background:var(--line)}
+  .btn.primary:active{background:#1e3766;border-color:#1e3766}
+}
 
 /* Formulir */
 .form{background:var(--paper)}
@@ -72,6 +82,9 @@ textarea{resize:none;overflow:hidden;line-height:1.35}
 ::placeholder{color:#5f6672;opacity:1}
 input:focus,textarea:focus{border-bottom-color:var(--blue)}
 [aria-invalid=true]{border-bottom-color:var(--red-d)!important;background:#fdf1f1!important}
+/* Tanggal report: tampil sebagai teks tetap, tanpa latar isian, karena tidak bisa diketik. */
+.fixed{display:flex;align-items:center;min-height:44px;padding:10px 0;border-bottom:1.5px solid var(--line);font-weight:bold;overflow-wrap:anywhere}
+.fixed:focus{outline:3px solid var(--blue);outline-offset:2px}
 .hint{margin-top:4px;font-size:12.5px;color:var(--muted)}
 .err{margin-top:4px;font-size:13px;font-weight:bold;color:var(--red-d)}
 .empty{padding:12px;border:1px dashed var(--muted);font-size:14px;color:var(--muted)}
@@ -92,7 +105,7 @@ input:focus,textarea:focus{border-bottom-color:var(--blue)}
 .item-head b{font-size:13px}
 .item-head span{display:flex;flex-wrap:wrap;justify-content:flex-end}
 .signbox{display:flex;align-items:center;justify-content:center;width:100%;height:124px;margin:0 0 12px;padding:8px;border:0;border-bottom:1.5px solid var(--ink);border-radius:var(--r) var(--r) 0 0;background:var(--fill);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.signbox:hover{background:#e9ebee}
+.signbox:active{background:var(--line)}
 .signbox svg{display:block;width:100%;height:100%}
 /* Satu-satunya aksen merah: penanda "tanda tangan di sini", bentuknya keping merah di logo MSS. */
 .flag{position:relative;z-index:0;display:inline-block;padding:8px 18px;color:#fff;font:bold 13px/1.2 Arial,Helvetica,"Liberation Sans",sans-serif}
@@ -113,7 +126,16 @@ input:focus,textarea:focus{border-bottom-color:var(--blue)}
 .preview-head h2{font-size:14px}
 .pages{display:grid;gap:12px;justify-items:center}
 /* Bayangan hanya di lembar pratinjau, supaya lembar A4 terbaca terpisah dari meja di belakangnya. */
-canvas.page{display:block;width:100%;max-width:794px;height:auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+canvas.page{display:block;width:100%;max-width:794px;height:auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:zoom-in}
+/* Di HP satu halaman A4 tampil kecil. Ketuk halaman untuk melihatnya dalam ukuran baca, lalu geser ke samping. */
+.zoom-hint{margin:-4px 0 10px}
+.pages.zoom{justify-items:start;overflow-x:auto;padding:0 0 6px}
+.pages.zoom canvas.page{width:794px;max-width:none;cursor:zoom-out}
+/* Mulai lebar ini halaman sudah tampil dalam ukuran baca, jadi tidak ada yang perlu diperbesar. */
+@media (min-width:830px){
+  .zoom-hint{display:none}
+  canvas.page,.pages.zoom canvas.page{cursor:auto}
+}
 body[data-view=preview] .form{display:none}
 body[data-view=preview] .preview{display:block}
 
@@ -156,6 +178,7 @@ dialog::backdrop{background:rgba(20,22,26,.6)}
 
 /* PC: formulir di kiri, pratinjau dokumen selalu terlihat di kanan. */
 @media (min-width:1100px){
+  html{scroll-padding:86px 0 16px}
   body{padding-bottom:0}
   .bar{position:sticky;top:0;z-index:5;padding:10px 20px}
   .only-wide{display:inline-flex!important}
@@ -180,12 +203,12 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
 .cal-dow span{padding:5px 0}
 .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line)}
 .cd{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:50px;margin:0;padding:5px 2px;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cd:hover{background:var(--fill)}
 .cd.out{color:var(--muted)}
 .cd-n{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 4px;border-radius:var(--r);font-size:14px}
 /* Hari ini ditandai biru logo; tanggal yang dipilih diberi bingkai hitam seperti kotak yang dicentang di formulir. */
 .cd.today .cd-n{background:var(--blue);color:#fff;font-weight:bold}
 .cd[aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 2px var(--ink)}
+.cd:active{background:var(--line)}
 .cd:focus-visible{outline-offset:-3px;z-index:1}
 .cd-marks{display:block;width:100%}
 .cd-dots{display:flex;align-items:center;justify-content:center;gap:3px;min-height:9px}
@@ -199,11 +222,14 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
 .rlist{list-style:none;margin:0 0 12px;padding:0}
 .rep{display:flex;align-items:center;border:1px solid var(--ink);margin-bottom:-1px}
 .rep-open{flex:1;min-width:0;min-height:44px;margin:0;padding:9px 10px;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rep-open:hover{background:var(--fill)}
+.rep-open:active{background:var(--line)}
 .rep-open:focus-visible{outline-offset:-3px}
 .rep-open b{display:block;color:var(--blue-d);text-decoration:underline;overflow-wrap:anywhere}
 .rep-open span{display:block;margin-top:3px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .rep .link{flex:none;margin:0 4px}
+/* Report tanpa tanggal punya dua tombol, jadi tombolnya turun ke baris sendiri di bawah nama report. */
+.rep.nodate{flex-wrap:wrap;justify-content:flex-end}
+.rep.nodate .rep-open{flex-basis:100%}
 .day .sec-body{padding-bottom:16px}
 .day .empty{margin-bottom:12px}
 .day .btn{width:100%}
@@ -322,9 +348,9 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
       <h2 class="band" id="hInfo">Data Kunjungan</h2>
       <div class="sec-body grid">
         <div class="field hw">
-          <label for="date">Date <span class="opt">(wajib)</span></label>
-          <input type="date" id="date" data-k="date" aria-describedby="date-out date-err">
-          <p class="hint" id="date-out"></p>
+          <span class="lbl">Date</span>
+          <p class="fixed" id="date" tabindex="-1"></p>
+          <p class="hint" id="date-out">Mengikuti tanggal yang dipilih di kalender. Untuk tanggal lain, buat report dari tanggal itu di kalender.</p>
           <p class="err" id="date-err" hidden></p>
         </div>
         <div class="pair hw">
@@ -339,12 +365,12 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
         </div>
         <div class="field hw">
           <label for="customer">Customer <span class="opt">(wajib)</span></label>
-          <input type="text" id="customer" data-k="customer" placeholder="Nama perusahaan customer" autocomplete="off" aria-describedby="customer-err">
+          <input type="text" id="customer" data-k="customer" placeholder="Nama perusahaan customer" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-describedby="customer-err">
           <p class="err" id="customer-err" hidden></p>
         </div>
         <div class="field hw">
           <label for="location">Location</label>
-          <input type="text" id="location" data-k="location" placeholder="Kota atau area" autocomplete="off">
+          <input type="text" id="location" data-k="location" placeholder="Kota atau area" autocomplete="off" autocapitalize="words" enterkeyhint="next">
         </div>
         <div class="field">
           <label for="job">Job Description</label>
@@ -352,7 +378,8 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
         </div>
         <div class="field hw">
           <label for="jobNumber">Job Number</label>
-          <input type="text" id="jobNumber" data-k="jobNumber" placeholder="Nomor job" autocomplete="off">
+          <input type="text" id="jobNumber" data-k="jobNumber" placeholder="Nomor job" autocomplete="off" autocapitalize="characters" enterkeyhint="next" aria-describedby="jobNumber-hint">
+          <p class="hint" id="jobNumber-hint">Tercetak di bawah Job Description.</p>
         </div>
       </div>
     </section>
@@ -360,9 +387,18 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
     <section class="sec" aria-labelledby="hAct">
       <h2 class="band" id="hAct">Activity dan Result</h2>
       <div class="sec-body">
-        <div class="acts-cols" aria-hidden="true"><span>No</span><span>Activity</span><span>Result</span><span></span></div>
+        <div class="acts-cols" aria-hidden="true"><span>No.</span><span>Activity</span><span>Result</span><span></span></div>
         <div id="acts"></div>
         <button type="button" class="btn add" id="addAct">Tambah activity</button>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="hNext">
+      <h2 class="band" id="hNext">Next Activity List</h2>
+      <div class="sec-body">
+        <div class="acts-cols" aria-hidden="true"><span>No.</span><span>Next Activity</span><span>Description</span><span></span></div>
+        <div id="nexts"></div>
+        <button type="button" class="btn add" id="addNext">Tambah next activity</button>
       </div>
     </section>
 
@@ -371,7 +407,7 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
       <div class="sec-body">
         <label for="notes" class="sr">Customer Notes</label>
         <textarea id="notes" data-k="notes" rows="3" placeholder="Catatan dari customer"></textarea>
-        <p class="hint">Kosongkan bila customer ingin menulis tangan setelah laporan dicetak. Garis catatan tetap ikut tercetak.</p>
+        <p class="hint">Kosongkan bila customer ingin menulis tangan setelah laporan dicetak. Tiga garis catatan tetap ikut tercetak.</p>
       </div>
     </section>
 
@@ -418,6 +454,7 @@ body[data-screen=home] .layout,body[data-screen=home] .dock,body[data-screen=hom
       <h2 id="hPrev">Pratinjau dokumen</h2>
       <p class="hint" id="pageInfo" role="status"></p>
     </div>
+    <p class="hint zoom-hint" id="zoomHint">Ketuk halaman untuk memperbesar.</p>
     <div class="pages" id="pages"></div>
   </aside>
 </div>
@@ -697,11 +734,11 @@ function layout(st) {
     L(46.5, 95.7, 550, 95.7, 2);
   };
 
-  /* ---- Halaman 1: data kunjungan, tabel, customer notes ---- */
+  /* ---- Halaman 1: data kunjungan, dua tabel, customer notes, tanda tangan ---- */
   newPage();
   T('Visiting Report', PW / 2, 124.5, 14, { b: 1, al: 'c' });
   let y = 159;
-  for (const [k, v] of [['Date', fmtDate(st.date)], ['Customer', st.customer], ['Location', st.location], ['Job Description', st.job]]) {
+  for (const [k, v] of [['Date', fmtDate(st.date)], ['Customer', st.customer], ['Location', st.location], ['Job Description', st.job], ['Job Number', st.jobNumber]]) {
     const lines = wrapText(v, false, 11, 283);
     if (!lines.length) lines.push('');
     T(k, 48.5, y, 11, { b: 1 });
@@ -709,74 +746,73 @@ function layout(st) {
     for (const ln of lines) { T(ln, 176, y, 11); L(170, y + 4.2, 461, y + 4.2, 0.9); y += 18; }
   }
 
-  const X0 = 42.7, X1 = 75, X2 = 300.2, X3 = 551.7, RH = 16.45, HH = 24.5, BOT = 800;
-  const rows = [];
-  const blank = () => rows.push({ no: '', a: '', r: '' });
-  const acts = st.activities.filter(a => a.activity.trim() || a.result.trim());
-  acts.forEach((it, i) => {
-    blank();
-    const A = wrapText(it.activity, false, 11, X2 - X1 - 8), B = wrapText(it.result, false, 11, X3 - X2 - 9);
-    const n = Math.max(A.length, B.length, 1);
-    for (let k = 0; k < n; k++) rows.push({ no: k ? '' : (i + 1) + '.', a: A[k] || '', r: B[k] || '' });
-  });
-  if (!rows.length) blank();
-  const jn = st.jobNumber.trim();
-  if (jn) { /* Job Number di baris ke-16 seperti formulir asli, atau turun bila isi tabel lebih panjang */
-    const target = Math.max(15, rows.length + 1);
-    while (rows.length < target) blank();
-    for (const ln of wrapText('Job Number = ' + jn, true, 11, X2 - X1 - 8)) rows.push({ no: '', a: ln, r: '', bi: true });
-    blank(); blank(); blank();
-  }
-  while (rows.length < 19) blank();
-
-  const tablePart = (part, top) => {
-    R(X0, top, X3 - X0, HH, 0, [208, 206, 206]);
-    T('No', (X0 + X1) / 2, top + 16, 10, { b: 1, al: 'c' });
-    T('Activity', (X1 + X2) / 2, top + 16, 10, { b: 1, al: 'c' });
-    T('Result', (X2 + X3) / 2, top + 16, 10, { b: 1, al: 'c' });
-    let ry = top + HH;
-    L(X0, ry, X3, ry);
-    for (const r of part) {
-      if (r.no) T(r.no, (X0 + X1) / 2, ry + 12.2, 11, { al: 'c' });
-      if (r.a) T(r.a, X1 + 4, ry + 12.2, 11, r.bi ? { b: 1, i: 1 } : null);
-      if (r.r) T(r.r, X2 + 5, ry + 12.2, 11);
-      ry += RH;
+  /* Tabel tiga kolom yang mengikuti formulir: satu baris tabel untuk satu baris isian, termasuk baris yang dibiarkan
+     kosong, supaya bisa diisi tangan setelah dicetak. Tinggi baris mengikuti isinya.
+     Baris tidak dipotong di tengah, kecuali baris itu sendiri lebih tinggi dari satu halaman. */
+  const X0 = 42.7, X1 = 75, X2 = 300.2, X3 = 551.7, HH = 22, LH = 14, PV = 5, BOT = 800, TOP = 118;
+  const FULL = Math.floor((BOT - TOP - HH - 2 * PV) / LH); /* baris teks yang muat di halaman lanjutan */
+  const cells = (list, a, b) => {
+    const out = list.map((it, i) => ({ no: (i + 1) + '.', a: wrapText(it[a], false, 11, X2 - X1 - 8), b: wrapText(it[b], false, 11, X3 - X2 - 9) }));
+    return out.length ? out : [{ no: '', a: [], b: [] }];
+  };
+  const table = (heads, items, top) => {
+    const rowN = it => Math.max(it.a.length, it.b.length, 1);
+    /* Baris teks yang harus muat supaya sebuah butir boleh dimulai di halaman ini. */
+    const need = it => { const n = rowN(it); return n <= FULL ? n : 3; };
+    let t0 = 0, ry = 0;
+    const head = at => {
+      t0 = at;
+      R(X0, t0, X3 - X0, HH, 0, [208, 206, 206]);
+      [(X0 + X1) / 2, (X1 + X2) / 2, (X2 + X3) / 2].forEach((cx, k) => T(heads[k], cx, t0 + 14.6, 10, { b: 1, al: 'c' }));
+      ry = t0 + HH;
       L(X0, ry, X3, ry);
+    };
+    const foot = () => { L(X1, t0, X1, ry); L(X2, t0, X2, ry); R(X0, t0, X3 - X0, ry - t0, 1); };
+    /* Judul kolom jangan tertinggal sendirian di dasar halaman. */
+    if (top + HH + need(items[0]) * LH + 2 * PV > BOT) { newPage(); top = TOP; }
+    head(top);
+    for (const it of items) {
+      const n = rowN(it);
+      let k = 0;
+      while (k < n) {
+        const room = Math.floor((BOT - ry - 2 * PV) / LH);
+        if (room < (k ? 1 : need(it))) { foot(); newPage(); head(TOP); continue; }
+        const take = Math.min(n - k, room);
+        for (let j = 0; j < take; j++) {
+          const by = ry + PV + 10.8 + j * LH;
+          if (!k && !j && it.no) T(it.no, (X0 + X1) / 2, by, 11, { al: 'c' });
+          if (it.a[k + j]) T(it.a[k + j], X1 + 4, by, 11);
+          if (it.b[k + j]) T(it.b[k + j], X2 + 5, by, 11);
+        }
+        ry += take * LH + 2 * PV;
+        L(X0, ry, X3, ry);
+        k += take;
+      }
     }
-    L(X1, top, X1, ry); L(X2, top, X2, ry);
-    R(X0, top, X3 - X0, ry - top, 1);
+    foot();
     return ry;
   };
-  const noteLines = wrapText(st.notes, false, 11, 504);
-  const nNotes = Math.max(5, noteLines.length);
-  const notesH = 39.5 + (nNotes - 1) * 18.1 + 8;
-  const notes = base => {
-    T('Customer Notes :', X0, base + 19.6, 9, { b: 1 });
-    for (let k = 0; k < nNotes; k++) {
-      const ly = base + 39.5 + k * 18.1;
-      if (noteLines[k]) T(noteLines[k], 46, ly - 4.5, 11);
-      L(X0, ly, 554.5, ly, 0.9);
-    }
-  };
-  let top = y + 1.5, i = 0;
-  for (;;) {
-    const yRows = top + HH;
-    const cap = Math.max(1, Math.floor((BOT - yRows) / RH));
-    const capN = Math.floor((BOT - notesH - yRows) / RH);
-    const left = rows.length - i;
-    const fits = left <= capN;
-    const take = fits ? left : Math.min(left, cap);
-    const end = tablePart(rows.slice(i, i + take), top);
-    i += take;
-    if (fits) { notes(end); break; }
-    newPage();
-    if (i >= rows.length) { notes(100); break; }
-    top = 118;
-  }
+  y = table(['No.', 'Activity', 'Result'], cells(st.activities, 'activity', 'result'), y + 1.5);
+  y = table(['No.', 'Next Activity', 'Description'], cells(st.nextActs, 'activity', 'desc'), y + 12);
 
-  /* ---- Halaman tanda tangan ---- */
-  newPage();
-  const BW = 205.1, BH = 110;
+  /* Customer Notes: tiga garis, atau lebih bila catatan yang diketik lebih panjang. */
+  const noteLines = wrapText(st.notes, false, 11, 504);
+  const nNotes = Math.max(3, noteLines.length);
+  const notesH = 35.5 + (nNotes - 1) * 18.1 + 8;
+  if (y + notesH > BOT) { newPage(); y = 104; }
+  T('Customer Notes :', X0, y + 15.6, 9, { b: 1 });
+  for (let k = 0; k < nNotes; k++) {
+    const ly = y + 35.5 + k * 18.1;
+    if (noteLines[k]) T(noteLines[k], 46, ly - 4.5, 11);
+    L(X0, ly, 554.5, ly, 0.9);
+  }
+  y += notesH;
+
+  /* ---- Tanda tangan dan Time In/Out: menyambung di halaman yang sama bila muat seluruhnya,
+     kalau tidak, pindah utuh ke halaman berikutnya ---- */
+  /* SBOT: batas bawah blok ini, sama dengan halaman Dokumentasi. Jaraknya dirapatkan supaya lima baris Activity
+     dan lima baris Next Activity masih satu halaman dengan tanda tangan. */
+  const BW = 205.1, BH = 110, SG = 18, STOP = 125.5, TH = 39.4, TG = 12, SBOT = 806;
   const signBox = (x, t, label, p) => {
     R(x, t, BW, BH, 1);
     T(label, x + 3, t + 13.9, 10, { b: 1 });
@@ -786,19 +822,20 @@ function layout(st) {
     if (title) T(title, cx, t + 104.5, 10, { al: 'c' });
     if (p.sign) ops.push({ t: 'sign', sign: p.sign, x: x + 18, y: t + 19, w: BW - 36, h: nameY - 11 - (t + 19) });
   };
-  let boxTop = 125.5;
   const nSign = Math.max(st.engineers.length, st.customers.length, 1);
+  let boxTop = y + 10;
+  if (boxTop + nSign * BH + (nSign - 1) * SG + TG + TH > SBOT) { newPage(); boxTop = STOP; }
   for (let r = 0; r < nSign; r++) {
-    if (boxTop + BH > BOT) { newPage(); boxTop = 125.5; }
+    if (boxTop + BH > SBOT) { newPage(); boxTop = STOP; }
     if (st.engineers[r]) signBox(X0, boxTop, 'Engineer Sign:', st.engineers[r]);
     if (st.customers[r]) signBox(349.4, boxTop, 'Customer Sign:', st.customers[r]);
-    boxTop += 152.7;
+    boxTop += BH + SG;
   }
-  let ty = boxTop - 152.7 + BH + 20;
-  if (ty + 40 > BOT) { newPage(); ty = 125.5; }
-  R(X0, ty, BW, 39.4, 1);
+  let ty = boxTop - SG + TG;
+  if (ty + TH > SBOT) { newPage(); ty = STOP; }
+  R(X0, ty, BW, TH, 1);
   L(X0, ty + 19.7, X0 + BW, ty + 19.7);
-  L(147.5, ty, 147.5, ty + 39.4);
+  L(147.5, ty, 147.5, ty + TH);
   T('Time In', 46, ty + 14, 11, { b: 1 });
   T(': ' + st.timeIn, 150, ty + 14, 11, { b: 1 });
   T('Time Out', 46, ty + 33.7, 11, { b: 1 });
@@ -1077,7 +1114,7 @@ const person = () => ({ id: uid(), name: '', title: '', sign: null });
 function blankState(prev) {
   return {
     v: 1, date: todayISO(), customer: '', location: '', job: '', jobNumber: '', timeIn: '', timeOut: '',
-    activities: [{ id: uid(), activity: '', result: '' }], notes: '',
+    activities: [{ id: uid(), activity: '', result: '' }], nextActs: [{ id: uid(), activity: '', desc: '' }], notes: '',
     engineers: prev && prev.engineers.length ? prev.engineers.map(e => ({ id: uid(), name: e.name, title: e.title, sign: e.sign })) : [person()],
     customers: [person()], docs: []
   };
@@ -1099,6 +1136,7 @@ function normalize(d) {
   };
   const people = v => { const l = arr(v).map(p => ({ id: uid(), name: s(p.name), title: s(p.title), sign: sign(p.sign) })); return l.length ? l : [person()]; };
   const acts = arr(d.activities).map(a => ({ id: uid(), activity: s(a.activity), result: s(a.result) }));
+  const nexts = arr(d.nextActs).map(a => ({ id: uid(), activity: s(a.activity), desc: s(a.desc) })); /* file lama belum punya daftar ini */
   const docs = arr(d.docs).map(x => ({
     id: uid(), title: s(x.title), desc: s(x.desc),
     photos: arr(x.photos).filter(p => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s(p.data)) && p.w > 0 && p.h > 0)
@@ -1107,7 +1145,8 @@ function normalize(d) {
   return {
     v: 1, date: dateParts(d.date) ? d.date : '', customer: s(d.customer), location: s(d.location), job: s(d.job), jobNumber: s(d.jobNumber),
     timeIn: /^\d{2}:\d{2}$/.test(d.timeIn) ? d.timeIn : '', timeOut: /^\d{2}:\d{2}$/.test(d.timeOut) ? d.timeOut : '',
-    activities: acts.length ? acts : [{ id: uid(), activity: '', result: '' }], notes: s(d.notes),
+    activities: acts.length ? acts : [{ id: uid(), activity: '', result: '' }],
+    nextActs: nexts.length ? nexts : [{ id: uid(), activity: '', desc: '' }], notes: s(d.notes),
     engineers: people(d.engineers), customers: people(d.customers), docs
   };
 }
@@ -1149,7 +1188,7 @@ const engOf = st => st.engineers.map(e => ({ name: e.name, title: e.title, sign:
 const engFilled = list => list.some(e => e.name.trim() || e.title.trim() || e.sign);
 function hasContent(st) {
   return !!(st.customer.trim() || st.location.trim() || st.job.trim() || st.jobNumber.trim() || st.notes.trim() || st.timeIn || st.timeOut ||
-    st.activities.some(a => a.activity.trim() || a.result.trim()) || st.customers.some(p => p.name.trim() || p.title.trim() || p.sign) || st.docs.length);
+    st.activities.some(a => a.activity.trim() || a.result.trim()) || st.nextActs.some(a => a.activity.trim() || a.desc.trim()) || st.customers.some(p => p.name.trim() || p.title.trim() || p.sign) || st.docs.length);
 }
 async function loadIndex() {
   let raw;
@@ -1289,27 +1328,43 @@ async function writeReport(r, st, pdfMade) {
 }
 
 /* ================= Tampilan daftar ================= */
-function renderActs(focusLast) {
-  const box = $('#acts');
-  box.replaceChildren(...state.activities.map((a, i) => {
-    const ta = h('textarea', { id: 'aa' + a.id, rows: 1, placeholder: 'Pekerjaan yang dilakukan' });
-    const tr = h('textarea', { id: 'ar' + a.id, rows: 1, placeholder: 'Hasil, contoh: OK' });
-    ta.value = a.activity; tr.value = a.result;
+/* Isian yang baru ditambahkan dibawa ke tengah layar, supaya di HP tidak tertutup tombol bawah atau keyboard. */
+const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: true };
+const glide = () => calm.matches ? 'auto' : 'smooth';
+function reveal(el) {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: 'center', behavior: glide() });
+}
+/* Dua daftar berbentuk sama: Activity dengan Result, dan Next Activity dengan Description. */
+const ROWS = {
+  activities: { box: '#acts', b: 'result', la: 'Activity', lb: 'Result', pa: 'Pekerjaan yang dilakukan', pb: 'Hasil, contoh: OK', what: 'activity' },
+  nextActs: { box: '#nexts', b: 'desc', la: 'Next Activity', lb: 'Description', pa: 'Pekerjaan berikutnya', pb: 'Keterangan atau jadwal', what: 'next activity' }
+};
+function renderRows(kind, focusLast) {
+  const c = ROWS[kind], list = state[kind], box = $(c.box);
+  box.replaceChildren(...list.map((a, i) => {
+    const ta = h('textarea', { id: kind + '-a-' + a.id, rows: 1, placeholder: c.pa });
+    const tb = h('textarea', { id: kind + '-b-' + a.id, rows: 1, placeholder: c.pb });
+    ta.value = a.activity; tb.value = a[c.b];
     ta.addEventListener('input', () => { a.activity = ta.value; grow(ta); changed(); });
-    tr.addEventListener('input', () => { a.result = tr.value; grow(tr); changed(); });
-    const del = h('button', { type: 'button', class: 'link del act-del', text: 'Hapus', 'aria-label': 'Hapus activity ' + (i + 1), onclick: async () => {
-      if ((a.activity.trim() || a.result.trim()) && !await ask('Hapus activity ' + (i + 1) + '?', 'Isi Activity dan Result pada baris ini ikut terhapus.', 'Hapus')) return;
-      if (state.activities.length === 1) { a.activity = ''; a.result = ''; } else state.activities.splice(i, 1);
-      renderActs(); changed();
+    tb.addEventListener('input', () => { a[c.b] = tb.value; grow(tb); changed(); });
+    const del = h('button', { type: 'button', class: 'link del act-del', text: 'Hapus', 'aria-label': 'Hapus ' + c.what + ' ' + (i + 1), onclick: async () => {
+      if ((a.activity.trim() || a[c.b].trim()) && !await ask('Hapus ' + c.what + ' ' + (i + 1) + '?', 'Isi ' + c.la + ' dan ' + c.lb + ' pada baris ini ikut terhapus.', 'Hapus')) return;
+      if (list.length === 1) { a.activity = ''; a[c.b] = ''; } else list.splice(i, 1);
+      renderRows(kind); changed();
+      /* Tombol yang ditekan sudah hilang, jadi fokus dipindah ke tombol Hapus baris yang sekarang ada di tempat itu. */
+      const left = box.querySelectorAll('.act-del');
+      left[Math.min(i, left.length - 1)].focus({ preventScroll: true });
     } });
     return h('div', { class: 'act' },
       h('div', { class: 'act-no', text: (i + 1) + '.' }),
-      h('div', { class: 'act-a' }, h('label', { for: ta.id, text: 'Activity' }), ta),
-      h('div', { class: 'act-r' }, h('label', { for: tr.id, text: 'Result' }), tr),
+      h('div', { class: 'act-a' }, h('label', { for: ta.id, text: c.la }), ta),
+      h('div', { class: 'act-r' }, h('label', { for: tb.id, text: c.lb }), tb),
       del);
   }));
   growAll(box);
-  if (focusLast) { const t = box.querySelectorAll('.act-a textarea'); t[t.length - 1].focus(); }
+  if (focusLast) { const t = box.querySelectorAll('.act-a textarea'); reveal(t[t.length - 1]); }
 }
 
 function renderPeople(kind, focusLast) {
@@ -1317,8 +1372,8 @@ function renderPeople(kind, focusLast) {
   const box = $('#' + kind);
   box.replaceChildren(...list.map((p, i) => {
     const who = label + (list.length > 1 ? ' ' + (i + 1) : '');
-    const nm = h('input', { type: 'text', id: 'pn' + p.id, placeholder: 'Nama ' + label.toLowerCase(), autocomplete: 'off' });
-    const tt = h('input', { type: 'text', id: 'pt' + p.id, placeholder: kind === 'engineers' ? 'Contoh: System Analyst' : 'Boleh dikosongkan', autocomplete: 'off' });
+    const nm = h('input', { type: 'text', id: 'pn' + p.id, placeholder: 'Nama ' + label.toLowerCase(), autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next' });
+    const tt = h('input', { type: 'text', id: 'pt' + p.id, placeholder: kind === 'engineers' ? 'Contoh: System Analyst' : 'Boleh dikosongkan', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next' });
     nm.value = p.name; tt.value = p.title;
     nm.addEventListener('input', () => { p.name = nm.value; changed(); });
     tt.addEventListener('input', () => { p.title = tt.value; changed(); });
@@ -1336,7 +1391,7 @@ function renderPeople(kind, focusLast) {
           } }) : null)),
       sb, field('Nama', nm), field('Jabatan', tt));
   }));
-  if (focusLast) { const t = box.querySelectorAll('.signbox'); t[t.length - 1].focus(); }
+  if (focusLast) { const t = box.querySelectorAll('.signbox'); reveal(t[t.length - 1]); }
 }
 
 function readPhoto(file) {
@@ -1379,7 +1434,7 @@ function renderDocs(focusLast) {
     return;
   }
   box.replaceChildren(...state.docs.map((d, i) => {
-    const ti = h('input', { type: 'text', id: 'dt' + d.id, placeholder: 'Contoh: Update database', autocomplete: 'off' });
+    const ti = h('input', { type: 'text', id: 'dt' + d.id, placeholder: 'Contoh: Update database', autocomplete: 'off', enterkeyhint: 'next' });
     const de = h('textarea', { id: 'dd' + d.id, rows: 2, placeholder: 'Penjelasan singkat' });
     ti.value = d.title; de.value = d.desc;
     ti.addEventListener('input', () => { d.title = ti.value; changed(); });
@@ -1415,15 +1470,17 @@ function renderDocs(focusLast) {
       photos, add, file, msg);
   }));
   growAll(box);
-  if (focusLast) { const t = box.querySelectorAll('input[type=text]'); t[t.length - 1].focus(); }
+  if (focusLast) { const t = box.querySelectorAll('input[type=text]'); reveal(t[t.length - 1]); }
 }
 
 function fillStatic() {
   document.querySelectorAll('[data-k]').forEach(el => { el.value = state[el.dataset.k] || ''; });
-  $('#date-out').textContent = fmtDate(state.date) ? 'Tercetak: ' + fmtDate(state.date) : '';
-  for (const k of ['date', 'customer']) { $('#' + k).removeAttribute('aria-invalid'); $('#' + k + '-err').hidden = true; }
+  /* Tanggal hanya ditampilkan. Nilainya ditentukan saat tanggal dipilih di kalender. */
+  $('#date').textContent = fmtDate(state.date) || 'Belum bertanggal';
+  $('#date-err').hidden = true;
+  $('#customer').removeAttribute('aria-invalid'); $('#customer-err').hidden = true;
 }
-function renderAll() { fillStatic(); renderActs(); renderPeople('engineers'); renderPeople('customers'); renderDocs(); growAll(); }
+function renderAll() { fillStatic(); renderRows('activities'); renderRows('nextActs'); renderPeople('engineers'); renderPeople('customers'); renderDocs(); growAll(); }
 
 /* ================= Kotak tanda tangan ================= */
 const pad = (() => {
@@ -1512,10 +1569,25 @@ async function renderPreview() {
     info.textContent = 'Pratinjau gagal disusun (' + (e && e.message || e) + '). Isi formulir tetap tersimpan, coba ubah isian lalu lihat lagi.';
   }
 }
+/* Pratinjau di layar sempit: ketuk halaman untuk ukuran baca, ketuk lagi untuk kembali melihat satu halaman utuh. */
+function setZoom(on, e) {
+  const box = $('#pages');
+  if (box.classList.contains('zoom') === on) return;
+  const cv = e && e.target.closest('canvas'), r = cv && cv.getBoundingClientRect();
+  const fx = r ? (e.clientX - r.left) / r.width : 0, fy = r ? (e.clientY - r.top) / r.height : 0;
+  box.classList.toggle('zoom', on);
+  $('#zoomHint').textContent = on ? 'Ketuk halaman lagi untuk mengecilkan. Geser ke samping untuk melihat bagian lain.' : 'Ketuk halaman untuk memperbesar.';
+  if (!cv) return;
+  /* Titik yang diketuk tetap berada di bawah jari setelah ukuran berubah. */
+  const n = cv.getBoundingClientRect();
+  box.scrollLeft = on ? Math.max(0, fx * n.width - e.clientX + box.getBoundingClientRect().left) : 0;
+  window.scrollBy(0, n.top + fy * n.height - e.clientY);
+}
 let formScroll = 0;
 function setView(v) {
   if (document.body.dataset.view === v) return;
   if (v === 'preview') formScroll = window.scrollY;
+  setZoom(false);
   document.body.dataset.view = v;
   $('#btnView').textContent = v === 'preview' ? 'Kembali mengisi' : 'Pratinjau';
   if (v === 'preview') { window.scrollTo(0, 0); renderPreview(); }
@@ -1576,12 +1648,34 @@ function repRow(m) {
   const det = [m.jobNumber && 'Job ' + m.jobNumber, m.location, time].filter(Boolean).join(', ');
   const st = !m.pdfAt ? 'Draft, PDF belum dibuat' : isDone(m) ? 'PDF dibuat ' + stampOf(m.pdfAt) : 'Diubah lagi setelah PDF ' + stampOf(m.pdfAt);
   const cloud = !gh ? '' : !onGh(m) ? 'Belum disimpan ke GitHub' : m.updated !== m.supd ? 'Ada perubahan yang belum disimpan ke GitHub' : '';
-  return h('li', { class: 'rep' },
+  return h('li', { class: m.date ? 'rep' : 'rep nodate' },
     h('button', { type: 'button', class: 'rep-open', onclick: () => openReport(m.id, true) },
       h('b', { text: name }), det ? h('span', { text: det }) : null,
       h('span', null, h('i', { class: isDone(m) ? 'sq' : 'sq draft', 'aria-hidden': 'true' }), st),
       cloud ? h('span', { text: cloud }) : null),
+    m.date ? null : h('button', { type: 'button', class: 'link', 'aria-label': 'Beri tanggal ke report ' + name, onclick: () => dateReport(m) }, 'Beri tanggal'),
     h('button', { type: 'button', class: 'link del', 'aria-label': 'Hapus report ' + name, onclick: () => removeReport(m) }, 'Hapus'));
+}
+/* Report tanpa tanggal berasal dari file atau draft lama. Tanggalnya diambil dari tanggal yang sedang dipilih di kalender,
+   karena di dalam report tanggal tidak bisa diketik. */
+async function dateReport(m) {
+  const iso = sel;
+  if (!await ask('Beri tanggal ke report ini?', 'Report ' + (m.customer || 'tanpa nama customer') + ' akan masuk ke ' + fmtDate(iso) +
+    ', tanggal yang sedang dipilih di kalender. Sesudah itu tanggalnya tidak bisa diubah lagi.', 'Beri tanggal')) return;
+  try {
+    await queued(async () => {
+      const rec = await store.get('r:' + m.id);
+      if (!rec || typeof rec !== 'object' || !rec.state || typeof rec.state !== 'object') throw new Error('rec');
+      rec.state.date = iso;
+      rec.updated = Date.now();
+      await store.set('r:' + m.id, rec);
+      const i = index.findIndex(x => x.id === m.id);
+      if (i >= 0) index[i] = Object.assign({}, index[i], { date: iso, updated: rec.updated });
+      await store.set('idx', index).catch(() => {}); /* ringkasan disusun ulang saat halaman dibuka berikutnya */
+    });
+  } catch (e) { await tell('Tanggal gagal disimpan', 'Penyimpanan browser menolak perubahan ini. Coba sekali lagi.'); return; }
+  renderHome();
+  ($('#dayList .rep-open') || $('#dayNew')).focus();
 }
 function renderDay() {
   const list = index.filter(m => m.date === sel).sort(byTime), none = index.filter(m => !m.date).sort((a, b) => b.updated - a.updated);
@@ -1620,6 +1714,7 @@ function showEditor() {
   document.body.dataset.view = 'form';
   $('#btnView').textContent = 'Pratinjau';
   formScroll = 0;
+  setZoom(false);
   renderAll();
   window.scrollTo(0, 0);
   $('#pages').replaceChildren();
@@ -2166,12 +2261,14 @@ async function loadGh() {
 /* ================= Buat PDF ================= */
 function validate() {
   let first = null;
-  for (const [k, msg] of [['date', 'Isi tanggal kunjungan.'], ['customer', 'Isi nama customer.']]) {
-    const el = $('#' + k), er = $('#' + k + '-err'), bad = !String(state[k] || '').trim();
-    if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
-    er.hidden = !bad; er.textContent = bad ? msg : '';
-    if (bad && !first) first = el;
-  }
+  const noDate = !dateParts(state.date), de = $('#date-err');
+  de.hidden = !noDate;
+  de.textContent = noDate ? 'Report ini belum bertanggal. Buka Kalender, pilih tanggalnya, lalu tekan Beri tanggal pada report ini.' : '';
+  if (noDate) first = $('#date');
+  const el = $('#customer'), er = $('#customer-err'), bad = !state.customer.trim();
+  if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+  er.hidden = !bad; er.textContent = bad ? 'Isi nama customer.' : '';
+  if (bad && !first) first = el;
   if (!first) return true;
   setView('form');
   first.focus();
@@ -2226,22 +2323,42 @@ function wire() {
     const k = el.dataset.k;
     state[k] = el.value;
     if (el.tagName === 'TEXTAREA') grow(el);
-    if (k === 'date') $('#date-out').textContent = fmtDate(state.date) ? 'Tercetak: ' + fmtDate(state.date) : '';
-    if ((k === 'date' || k === 'customer') && el.value.trim()) { el.removeAttribute('aria-invalid'); $('#' + k + '-err').hidden = true; }
+    if (k === 'customer' && el.value.trim()) { el.removeAttribute('aria-invalid'); $('#customer-err').hidden = true; }
     changed();
   }));
+  /* Di keyboard HP, Enter pada isian satu baris pindah ke isian berikutnya. Di isian banyak baris, Enter tetap membuat baris baru. */
+  $('#form').addEventListener('keydown', e => {
+    const el = e.target;
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || el.tagName !== 'INPUT' || el.type !== 'text') return;
+    e.preventDefault();
+    const all = Array.from($('#form').querySelectorAll('input[type=text],input[type=time],textarea')).filter(x => x.offsetParent);
+    const next = all[all.indexOf(el) + 1];
+    if (next) next.focus(); else el.blur();
+  });
 
-  $('#addAct').addEventListener('click', () => { state.activities.push({ id: uid(), activity: '', result: '' }); renderActs(true); changed(); });
+  $('#addAct').addEventListener('click', () => { state.activities.push({ id: uid(), activity: '', result: '' }); renderRows('activities', true); changed(); });
+  $('#addNext').addEventListener('click', () => { state.nextActs.push({ id: uid(), activity: '', desc: '' }); renderRows('nextActs', true); changed(); });
   $('#addEng').addEventListener('click', () => { state.engineers.push(person()); renderPeople('engineers', true); changed(); });
   $('#addCus').addEventListener('click', () => { state.customers.push(person()); renderPeople('customers', true); changed(); });
   $('#addDoc').addEventListener('click', () => { state.docs.push({ id: uid(), title: '', desc: '', photos: [] }); renderDocs(true); changed(); });
 
   document.querySelectorAll('[data-act=pdf]').forEach(b => b.addEventListener('click', makePdf));
   $('#btnView').addEventListener('click', () => setView(document.body.dataset.view === 'preview' ? 'form' : 'preview'));
+  $('#pages').addEventListener('click', e => {
+    if (e.target.closest('canvas') && getComputedStyle($('#zoomHint')).display !== 'none') setZoom(!$('#pages').classList.contains('zoom'), e);
+  });
 
   /* Kalender */
   const grid = $('#calGrid');
-  grid.addEventListener('click', e => { const b = e.target.closest('.cd'); if (b) selectDate(b.dataset.d, true); });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.cd');
+    if (!b) return;
+    selectDate(b.dataset.d, true);
+    /* Di layar sempit daftar report ada di bawah kalender. Bila belum terlihat utuh, layar digeser secukupnya
+       supaya hasil memilih tanggal langsung tampak. */
+    const day = $('#dayNew').closest('.day'), r = day.getBoundingClientRect();
+    if (r.bottom > window.innerHeight) day.scrollIntoView({ block: 'nearest', behavior: glide() });
+  });
   grid.addEventListener('keydown', e => {
     const b = e.target.closest('.cd');
     if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -2304,8 +2421,12 @@ function wire() {
       tell('File tidak dikenali', 'File ini bukan file data Visiting Report. Pilih file .json buatan aplikasi ini, dari Unduh file .json atau dari folder ' + GH_DIR + '.');
       return;
     }
-    if (!await ask('Buka file data ini?', 'Isi report yang sedang terbuka akan diganti dengan isi file ' + file.name + '.', 'Buka')) return;
+    /* Tanggal report tidak ikut diganti: tanggal hanya ditentukan dari kalender. */
+    const keep = dateParts(state.date) ? state.date : '';
+    if (!await ask('Buka file data ini?', 'Isi report yang sedang terbuka akan diganti dengan isi file ' + file.name + '.' +
+      (keep ? ' Tanggal report tetap ' + fmtDate(keep) + '.' : ''), 'Buka')) return;
     state = normalize(obj);
+    if (keep) state.date = keep;
     imgCache.clear();
     renderAll(); changed();
   });
